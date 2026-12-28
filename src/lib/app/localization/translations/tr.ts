@@ -766,7 +766,18 @@ export const tr = {
 	dev_toast_in_dialog: 'Diyalog açıkken',
 	dev_toast_in_dialog_desc: "Toast üst katmanda: açık bir modal diyaloğun ya da drawer'ın üstünde görünür ve düğmeleri tıklanabilir.",
 	dev_toast_dialog_body: 'Bu bir modal diyalog. Gösterilen toast diyaloğun üstünde çıkmalı ve eylem düğmesi çalışmalı.',
-	dev_toast_show: 'Toast göster'
+	dev_toast_show: 'Toast göster',
+	// GLC İK Bütçe
+	'menu.butce': 'Bütçe',
+	'menu.butce.tanim': 'Tanımlar',
+	'menu.butce.tanim.sirket': 'Şirketler',
+	glc_active: 'Aktif',
+	glc_created_at: 'Oluşturulma',
+	glc_company_code: 'Kod',
+	glc_company_name: 'Şirket',
+	glc_company_manufacturing: 'İmalat sektörü',
+	glc_company_treasury_incentive: 'Hazine teşviki',
+	glc_err_code: 'Yalnızca İngilizce harf, rakam, nokta, tire ve alt çizgi kullanılabilir.'
 } as const;
 
 export type BaseTranslationKeys = keyof typeof tr;

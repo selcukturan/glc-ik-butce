@@ -33,6 +33,10 @@ npm run dev
 
 Ayarlar `.env.development` ve `.env.production` dosyalarındadır. Geliştirme PostgreSQL'inin şifresi depoda yazılıdır ve port yalnızca `127.0.0.1`'e açıktır. Geliştirme PocketBase'i ise tüm ağ arayüzlerini dinler ve hazır hesaplarının parolası herkese açıktır; güvenmediğiniz bir ağda çalıştırmayın.
 
+### Bütçe ekranlarına erişim
+
+Bütçe ekranları yalnızca yönetici rollerine açıktır; hazır demo hesabı bilerek erişemez. İlk yöneticiyi PocketBase panelinden (<http://localhost:8299/_/>) ekleyin: `sys_users` koleksiyonunda yeni kullanıcı, `role` alanında Admin rolü, `verified` açık. Diğer rollere yetki uygulamadaki Ayarlar → Yetkiler → İzinler ekranından verilir.
+
 ### Veritabanı şemasını değiştirmek
 
 1. `src/lib/glc/server/db/schema.ts` dosyasını düzenleyin.
@@ -64,7 +68,7 @@ export const getList = query(TABLE.listParamsSchema, async (params) => {
 });
 ```
 
-PocketBase koleksiyon kuralları veriyi ikinci kez korur, PostgreSQL'de bu yoktur. Bu yüzden her remote fonksiyon `requirePermission` ile başlar.
+PocketBase koleksiyon kuralları veriyi ikinci kez korur, PostgreSQL'de bu yoktur. Bu yüzden her remote fonksiyon `requirePermission` ile başlar; `permission.test.ts` bunu denetler.
 
 ## Veri kuralları
 

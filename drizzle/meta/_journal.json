@@ -8,6 +8,13 @@
 			"when": 1798499448221,
 			"tag": "0000_companies",
 			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "7",
+			"when": 1798501120241,
+			"tag": "0001_companies_fields_audit_log",
+			"breakpoints": true
 		}
 	]
 }

@@ -771,5 +771,16 @@ export const en = {
 	dev_toast_in_dialog: 'While a dialog is open',
 	dev_toast_in_dialog_desc: 'Toasts are in the top layer: they appear above an open modal dialog or drawer and their buttons stay clickable.',
 	dev_toast_dialog_body: 'This is a modal dialog. The toast should appear above it and its action button should work.',
-	dev_toast_show: 'Show toast'
+	dev_toast_show: 'Show toast',
+	// GLC İK Bütçe
+	'menu.butce': 'Budget',
+	'menu.butce.tanim': 'Definitions',
+	'menu.butce.tanim.sirket': 'Companies',
+	glc_active: 'Active',
+	glc_created_at: 'Created',
+	glc_company_code: 'Code',
+	glc_company_name: 'Company',
+	glc_company_manufacturing: 'Manufacturing sector',
+	glc_company_treasury_incentive: 'Treasury incentive',
+	glc_err_code: 'Only English letters, digits, dots, hyphens and underscores are allowed.'
 } as const satisfies Record<BaseTranslationKeys, string>;
