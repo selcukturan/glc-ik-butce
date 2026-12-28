@@ -54,6 +54,7 @@ const RESOURCES = [
 	['data_table.demos.keyboard', 'data_table.demos', 'page', 'Klavye ve Kopyalama', P, `${DT}/demos/keyboard`, 80],
 	['data_table.demos.cell_edit', 'data_table.demos', 'page', 'Hücre Düzenleme', P, `${DT}/demos/cell-edit`, 90],
 	['data_table.demos.row_actions', 'data_table.demos', 'page', 'Satır Eylemleri', P, `${DT}/demos/row-actions`, 100],
+	['data_table.demos.local', 'data_table.demos', 'page', 'Yerel Veri', P, `${DT}/demos/local`, 105],
 	['data_table.demos.footer', 'data_table.demos', 'page', 'Footer', P, `${DT}/demos/footer`, 110],
 	['data_table.demos.appearance', 'data_table.demos', 'page', 'Görünüm', P, `${DT}/demos/appearance`, 120],
 	['data_table.demos.snippets', 'data_table.demos', 'page', "Snippet'ler", P, `${DT}/demos/snippets`, 130],
