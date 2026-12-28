@@ -594,6 +594,49 @@ The bottom bar has an **Export to Excel** button between the columns and setting
 
 **Timing:** 10,000 rows × 15 columns take about 0.3 s on the dev server (table to cells ~85 ms, XML and ZIP ~180 ms); the main thread is blocked for at most ~125 ms; the file is ~790 KB.
 
+### Writing and reading your own Excel files
+
+Two helpers independent of the table, with no dependencies. Load both when they are used (`await import(…)`), so they stay out of the page bundle.
+
+**Writing** (`writeXlsx`: `src/lib/utils/xlsx-write.ts`, `downloadXlsx`: `src/lib/utils/xlsx-download.ts`): one sheet, first row is the header.
+
+```ts
+const bytes = await writeXlsx({
+	sheetName: 'Stock',
+	header: ['Product', 'Date', 'Price', 'With VAT', 'Left'],
+	rows: [['Notebook', { date: '2026-12-18' }, 45, { formula: 'ROUND(C2*1.2,2)', value: 54 }, { danger: -3 }]]
+});
+downloadXlsx(bytes, 'stock.xlsx');
+```
+
+| Cell                          | In Excel                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `string`, `number`, `boolean` | Text (never becomes a formula), number, TRUE / FALSE                                                 |
+| `{ date }`, `{ datetime }`    | Real date. ISO text (`'2026-12-18'`, `'2026-12-18T14:30'`) or ms written in UTC; invalid text throws |
+| `{ formula, value }`          | Formula and its stored result; English function names, comma separator, no leading `=`               |
+| `{ danger }`, `{ warning }`   | Text or number marked red / yellow                                                                   |
+| `''` / `null`                 | Empty text cell / no cell written                                                                    |
+
+- **`plain: true`:** unstyled header, no frozen row, no auto filter. Use it when a macro or another program reads the file.
+- Do not put user-supplied text into `formula`.
+
+**Reading** (`readXlsx`, `readTable`: `src/lib/utils/xlsx-read.ts`): works only in the browser.
+
+```ts
+const book = await readXlsx(file); // File | Blob | ArrayBuffer | Uint8Array
+const rows = readTable(book.sheets[0], { headerRow: 1, columns: { Date: 'date', Product: 'name', Amount: 'amount' } });
+// → [{ rowNumber: 2, date: '2026-12-18', name: 'Notebook', amount: 45 }, …]
+book.sheet('Summary')?.cell('B2'); // a single cell by reference
+```
+
+- **Values:** text, number, boolean, `null`; a date-formatted cell becomes ISO text. For a formula, the result stored in the file is read. Cell type: `sheet.cellType('B2')` (`s`, `n`, `b`, `d`, `e`).
+- **Headers** match regardless of whitespace, letter case and I/İ; their order does not matter, a missing one is an error. Reading stops at the first empty row (change it with `isRow`). To skip empty rows in between, loop over `sheet.rows` yourself.
+- **Errors:** `XlsxError`; `message` can be shown to the user in the selected language, `key` is the translation key.
+- **Not supported:** `.xls`, password-protected files, ZIP64. Limits: 100 MB per unpacked part, 2 million cells per sheet.
+
+> [!IMPORTANT]
+> The rows come from the browser: validate every row again on the server with a valibot schema and cap the number of rows (`v.maxLength`).
+
 ---
 
 ## Cell editing

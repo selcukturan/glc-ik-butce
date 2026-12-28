@@ -33,24 +33,9 @@ type UiState<TData> = {
 
 const STORAGE_PREFIX = 'slc-dt:';
 
-const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
 // Dosya ve sayfa adının kaynağı: sayfanın menüdeki adı (Page.Header.Title, menü ve konum çubuğuyla aynı; seçili dilde).
 // Menüde kaydı olmayan sayfada ''. Okuma: önbellekteki yetki sorgusu (uygulama kabuğu yükler; yeni istek atılmaz).
 const currentPageTitle = () => pageTitle(getMyAccess().current?.resources ?? [], location.pathname);
-
-// Blob → geçici adres → <a download>. Adres hemen bırakılmaz: bazı tarayıcılar indirmeyi tıklamadan sonra başlatır
-const download = (bytes: Uint8Array<ArrayBuffer>, fileName: string) => {
-	const url = URL.createObjectURL(new Blob([bytes], { type: XLSX_MIME }));
-	const a = document.createElement('a');
-	a.href = url;
-	a.download = fileName;
-	a.hidden = true;
-	document.body.append(a);
-	a.click();
-	a.remove();
-	setTimeout(() => URL.revokeObjectURL(url), 10_000);
-};
 
 let tableUid = 0; // hücre id'leri için (aria-activedescendant): sayfada birden çok tablo olabilir
 
@@ -1185,7 +1170,11 @@ class TableContext<TData extends Row> {
 		const options = typeof this.exportable === 'object' ? this.exportable : {};
 		const title = currentPageTitle();
 		try {
-			const [{ writeXlsx }, { toSheet, exportFileName }] = await Promise.all([import('#lib/utils/xlsx-write.js'), import('../utils/export.js')]);
+			const [{ writeXlsx }, { downloadXlsx }, { toSheet, exportFileName }] = await Promise.all([
+				import('#lib/utils/xlsx-write.js'),
+				import('#lib/utils/xlsx-download.js'),
+				import('../utils/export.js')
+			]);
 			const sheet = toSheet(columns, items, {
 				sheetName: options.sheetName || title || t('dt_export_sheet'),
 				label: (col) => {
@@ -1195,7 +1184,7 @@ class TableContext<TData extends Row> {
 				timeZone: config.timezone
 			});
 			const bytes = await writeXlsx(sheet);
-			download(bytes, exportFileName({ fileName: options.fileName, source: title || this.#props.persist || '', now: new Date(), timeZone: config.timezone }));
+			downloadXlsx(bytes, exportFileName({ fileName: options.fileName, source: title || this.#props.persist || '', now: new Date(), timeZone: config.timezone }));
 		} catch (error) {
 			console.error(error);
 			this.showNotice(t('dt_export_error_title'), t('dt_export_error'), 'error', 6000);

@@ -594,6 +594,49 @@ Alt çubukta, kolonlar ile ayarlar düğmesinin arasında **Excel'e aktar** dü�
 
 **Süre:** 10.000 satır × 15 kolon geliştirme sunucusunda yaklaşık 0,3 sn (tablodan hücrelere ~85 ms, XML ve ZIP ~180 ms); ana iş parçacığı en fazla ~125 ms bloklanır, dosya ~790 KB.
 
+### Kendi Excel dosyanızı yazma ve okuma
+
+Tablodan bağımsız iki yardımcı, bağımlılık yok. İkisini de kullanıldığı anda yükleyin (`await import(…)`): sayfa paketine girmezler.
+
+**Yazma** (`writeXlsx`: `src/lib/utils/xlsx-write.ts`, `downloadXlsx`: `src/lib/utils/xlsx-download.ts`): tek sayfa, ilk satır başlık.
+
+```ts
+const bytes = await writeXlsx({
+	sheetName: 'Stok',
+	header: ['Ürün', 'Tarih', 'Fiyat', 'KDV dahil', 'Kalan'],
+	rows: [['Defter', { date: '2026-12-18' }, 45, { formula: 'ROUND(C2*1.2,2)', value: 54 }, { danger: -3 }]]
+});
+downloadXlsx(bytes, 'stok.xlsx');
+```
+
+| Hücre                         | Excel'de                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `string`, `number`, `boolean` | Metin (formüle dönüşmez), sayı, DOĞRU / YANLIŞ                                                                     |
+| `{ date }`, `{ datetime }`    | Gerçek tarih. ISO metin (`'2026-12-18'`, `'2026-12-18T14:30'`) ya da UTC'de yazılmış ms; geçersiz metin hata verir |
+| `{ formula, value }`          | Formül ve kayıtlı sonucu; İngilizce işlev adı, virgül ayırıcı, baştaki `=` yok                                     |
+| `{ danger }`, `{ warning }`   | Kırmızı / sarı işaretli metin ya da sayı                                                                           |
+| `''` / `null`                 | Boş metin hücresi / hücre yazılmaz                                                                                 |
+
+- **`plain: true`:** başlık biçimsiz; dondurma ve otomatik filtre yok. Dosyayı bir makro ya da başka bir program okuyacaksa kullanın.
+- Kullanıcıdan gelen metni `formula` içine koymayın.
+
+**Okuma** (`readXlsx`, `readTable`: `src/lib/utils/xlsx-read.ts`): yalnızca tarayıcıda çalışır.
+
+```ts
+const book = await readXlsx(file); // File | Blob | ArrayBuffer | Uint8Array
+const rows = readTable(book.sheets[0], { headerRow: 1, columns: { Tarih: 'date', Ürün: 'name', Tutar: 'amount' } });
+// → [{ rowNumber: 2, date: '2026-12-18', name: 'Defter', amount: 45 }, …]
+book.sheet('Özet')?.cell('B2'); // tek hücre adresle
+```
+
+- **Değerler:** metin, sayı, boolean, `null`; tarih biçimli hücre ISO metin olur. Formülün dosyada kayıtlı sonucu okunur. Hücrenin türü: `sheet.cellType('B2')` (`s`, `n`, `b`, `d`, `e`).
+- **Başlıklar** boşluk, büyük/küçük harf ve I/İ farkına bakılmadan eşleşir; sırası önemsizdir, eksikse hata verir. Okuma ilk boş satırda durur (`isRow` ile değişir). Aradaki boş satırları atlamak için `sheet.rows` üzerinde kendiniz dönün.
+- **Hata:** `XlsxError`; `message` seçili dilde kullanıcıya gösterilebilir, `key` çeviri anahtarıdır.
+- **Desteklenmez:** `.xls`, parolalı dosya, ZIP64. Sınır: açılmış parça başına 100 MB, sayfa başına 2 milyon hücre.
+
+> [!IMPORTANT]
+> Okunan satırlar tarayıcıdan gelir: sunucuda her satırı valibot şemasıyla yeniden doğrulayın ve satır sayısına üst sınır koyun (`v.maxLength`).
+
 ---
 
 ## Hücre düzenleme

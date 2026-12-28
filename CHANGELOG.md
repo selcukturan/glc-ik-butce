@@ -11,6 +11,8 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 ### Added
 
 - **DataTable: local data** (`dt.createLocalList(() => rows, { sort })`): the table also works with the page's own array, without a server query. Sorting happens in the browser; when rows are added, deleted or edited, the scroll position and the active record stay in place. New demo page: Data Table → Demos → Local Data (the menu entry is added by a migration when PocketBase restarts). Doc: `d01_datatable`. Test: datatable-local.
+- **Excel reader** (`src/lib/utils/xlsx-read.ts`; `readXlsx`, `readTable`): reads an `.xlsx` file in the browser and turns it into rows by header; no dependency. Error messages are in the selected language. Doc: `d01_datatable`. Test: xlsx.
+- **Excel writer** (`writeXlsx`): formulas, cells marked red / yellow, dates as ISO text and `plain: true` (no header style, frozen row or filter). `''` now writes an empty text cell, `null` writes none. Shared download: `downloadXlsx` (`src/lib/utils/xlsx-download.ts`).
 
 ## [0.2.5] - 2026-12-23
 

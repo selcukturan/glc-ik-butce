@@ -1,6 +1,7 @@
 /**
- * Bağımlılıksız XLSX yazıcı: tek sayfa, ilk satır başlık (kalın, dondurulmuş, otomatik filtreli). Saf modül: DOM ve
- * Svelte kullanmaz; ZIP için tarayıcının CompressionStream'i gerekir (Node 18+ da destekler).
+ * Bağımlılıksız XLSX yazıcı: tek sayfa, ilk satır başlık (kalın, dondurulmuş, otomatik filtreli; plain: true ile düz). Saf modül:
+ * DOM ve Svelte kullanmaz; ZIP için tarayıcının CompressionStream'i gerekir (Node 18+ da destekler). Okuyucu: xlsx-read.ts,
+ * tarayıcıda indirme: xlsx-download.ts.
  *
  * Hücreler:
  * - string: metin (shared strings). Excel metni formül ya da sayı olarak yorumlamaz: '=1+1', '007' olduğu gibi kalır.
@@ -8,14 +9,29 @@
  * - boolean: DOĞRU/YANLIŞ
  * - { date: ms } / { datetime: ms }: gerçek Excel tarihi. ms, gösterilecek takvim günü ve saatin UTC'de yazılmış hâli
  *   (saat dilimi çevirisi çağıranın işi). Excel'in gösteremediği tarihler (1900-03-01 öncesi, 9999 sonrası) metin olur.
- * - null: boş hücre
+ *   ISO metin de verilebilir: { date: '2026-12-18' }, { datetime: '2026-12-18T14:30:00' }; geçersizse hata verir.
+ * - { formula, value }: formül ve kayıtlı sonucu. İşlev adları İngilizce, ayırıcı virgül ('ROUND(A2/2,2)', baştaki '=' yok);
+ *   Excel kullanıcının dilinde gösterir. Kullanıcıdan gelen metin formüle konmamalı.
+ * - { danger } / { warning }: işaretli metin ya da sayı (Excel'in "Kötü" kırmızı ve "Nötr" sarı stilleri)
+ * - '': boş metin hücresi; null: hücre hiç yazılmaz
  */
-export type XlsxCell = string | number | boolean | null | { date: number } | { datetime: number };
+export type XlsxCell =
+	| string
+	| number
+	| boolean
+	| null
+	| { date: number | string }
+	| { datetime: number | string }
+	| { formula: string; value: number }
+	| { danger: string | number }
+	| { warning: string | number };
 
 export type XlsxSheet = {
 	sheetName: string;
 	header: string[];
 	rows: XlsxCell[][];
+	// Başlık biçimsiz; dondurma ve otomatik filtre yok: dosyayı başka bir program ya da makro okuyacaksa
+	plain?: boolean;
 };
 
 const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -56,28 +72,44 @@ export function cleanSheetName(name: string, fallback = DEFAULT_SHEET): string {
 /** UTC'de yazılmış takvim anı (ms) → Excel seri günü (1900 tarih sistemi) */
 const serialOf = (ms: number) => ms / 86_400_000 + 25_569;
 
+/** Takvim günü ('2026-12-18') ya da duvar saati ('2026-12-18T14:30[:00]', boşlukla da) → UTC'de yazılmış ms */
+const ISO_RE = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?))?$/;
+function msOf(value: number | string): number {
+	if (typeof value === 'number') return value;
+	const match = ISO_RE.exec(value);
+	const ms = match ? Date.parse(`${match[1]}T${match[2] ?? '00:00'}Z`) : NaN;
+	// Takvimde olmayan gün (31 Şubat) sonraki aya kaymasın
+	if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== match![1]) throw new RangeError(`Invalid date: ${value}`);
+	return ms;
+}
+
 /** 1 → A, 27 → AA */
-function columnName(n: number): string {
+export function columnName(n: number): string {
 	let name = '';
 	for (; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
 	return name;
 }
 
-// Hücre stilleri (cellXfs sırası): 0 genel, 1 tarih (yerleşik 14), 2 tarih-saat (yerleşik 22), 3 kalın başlık.
+// Hücre stilleri (cellXfs sırası): 0 genel, 1 tarih (yerleşik 14), 2 tarih-saat (yerleşik 22), 3 kalın başlık, 4 danger, 5 warning.
 // Yerleşik biçimler Excel'de kullanıcının bölge ayarıyla gösterilir (tr: 18.12.2026 14:30).
 const STYLES =
 	`${HEAD}<styleSheet xmlns="${NS}">` +
-	'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
-	'<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+	'<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font>' +
+	'<font><sz val="11"/><color rgb="FF9C0006"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF9C5700"/><name val="Calibri"/></font></fonts>' +
+	'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+	'<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/><bgColor indexed="64"/></patternFill></fill>' +
+	'<fill><patternFill patternType="solid"><fgColor rgb="FFFFEB9C"/><bgColor indexed="64"/></patternFill></fill></fills>' +
 	'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
 	'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-	'<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+	'<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
 	'<xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
 	'<xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
-	'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+	'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+	'<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+	'<xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>' +
 	'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
-export async function writeXlsx({ sheetName, header: titles, rows }: XlsxSheet): Promise<Uint8Array<ArrayBuffer>> {
+export async function writeXlsx({ sheetName, header: titles, rows, plain = false }: XlsxSheet): Promise<Uint8Array<ArrayBuffer>> {
 	const header = titles.map((title) => title.slice(0, MAX_TEXT));
 	const strings = new Map<string, number>();
 	let used = 0;
@@ -96,11 +128,19 @@ export async function writeXlsx({ sheetName, header: titles, rows }: XlsxSheet):
 		if (length > widths[i]) widths[i] = length;
 	};
 
-	const text = (value: string, ref: string, i: number) => {
+	// style: cellXfs sırası (0: genel, yazılmaz)
+	const text = (value: string, ref: string, i: number, style = 0) => {
 		const clipped = value.length > MAX_TEXT ? value.slice(0, MAX_TEXT) : value;
 		fit(i, clipped.length);
-		return `<c r="${ref}" t="s"><v>${shared(clipped)}</v></c>`;
+		return `<c r="${ref}"${style ? ` s="${style}"` : ''} t="s"><v>${shared(clipped)}</v></c>`;
 	};
+	const number = (value: number, ref: string, i: number, style = 0, formula = '') => {
+		if (!Number.isFinite(value)) return text(String(value), ref, i, style);
+		fit(i, String(value).length);
+		return `<c r="${ref}"${style ? ` s="${style}"` : ''}>${formula && `<f>${esc(formula)}</f>`}<v>${value}</v></c>`;
+	};
+	const marked = (value: string | number, ref: string, i: number, style: number) =>
+		typeof value === 'string' ? text(value, ref, i, style) : number(value, ref, i, style);
 	const dateCell = (ms: number, ref: string, i: number, withTime: boolean) => {
 		if (!Number.isFinite(ms) || Math.abs(ms) > 8.64e15) return ''; // Date'in aralığı dışı
 		const serial = serialOf(ms);
@@ -115,20 +155,19 @@ export async function writeXlsx({ sheetName, header: titles, rows }: XlsxSheet):
 	};
 	const cellXml = (cell: XlsxCell, ref: string, i: number): string => {
 		if (cell === null) return '';
-		if (typeof cell === 'string') return cell === '' ? '' : text(cell, ref, i);
-		if (typeof cell === 'number') {
-			if (!Number.isFinite(cell)) return text(String(cell), ref, i);
-			fit(i, String(cell).length);
-			return `<c r="${ref}"><v>${cell}</v></c>`;
-		}
+		if (typeof cell === 'string') return text(cell, ref, i);
+		if (typeof cell === 'number') return number(cell, ref, i);
 		if (typeof cell === 'boolean') return `<c r="${ref}" t="b"><v>${cell ? 1 : 0}</v></c>`;
-		if ('date' in cell) return dateCell(cell.date, ref, i, false);
-		return dateCell(cell.datetime, ref, i, true);
+		if ('formula' in cell) return number(cell.value, ref, i, 0, cell.formula);
+		if ('danger' in cell) return marked(cell.danger, ref, i, 4);
+		if ('warning' in cell) return marked(cell.warning, ref, i, 5);
+		if ('date' in cell) return dateCell(msOf(cell.date), ref, i, false);
+		return dateCell(msOf(cell.datetime), ref, i, true);
 	};
 
 	// Satırlar parça parça diziye; sonda tek birleştirme (büyük listede ara metinler büyümez)
 	const parts: string[] = [];
-	parts.push(`<row r="1">${header.map((title, i) => `<c r="${names[i]}1" t="s" s="3"><v>${shared(title)}</v></c>`).join('')}</row>`);
+	parts.push(`<row r="1">${header.map((title, i) => `<c r="${names[i]}1" t="s"${plain ? '' : ' s="3"'}><v>${shared(title)}</v></c>`).join('')}</row>`);
 	for (let r = 0; r < rows.length; r++) {
 		const n = r + 2;
 		const cells = rows[r];
@@ -140,15 +179,18 @@ export async function writeXlsx({ sheetName, header: titles, rows }: XlsxSheet):
 	const last = `${names[colCount - 1] ?? 'A'}${rows.length + 1}`;
 	const cols = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(60, Math.max(12, w + 2))}" customWidth="1"/>`).join('');
 	const name = cleanSheetName(sheetName);
+	const filter = colCount > 0 && !plain;
 	// Başlık satırı dondurulur (pane), otomatik filtre bütün aralıkta; Excel filtre için gizli bir ad da bekler
 	const sheet =
 		`${HEAD}<worksheet xmlns="${NS}" xmlns:r="${REL}">` +
 		`<dimension ref="A1:${last}"/>` +
-		'<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>' +
+		(plain
+			? ''
+			: '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>') +
 		'<sheetFormatPr defaultRowHeight="15"/>' +
 		(colCount ? `<cols>${cols}</cols>` : '') +
 		`<sheetData>${parts.join('')}</sheetData>` +
-		(colCount ? `<autoFilter ref="A1:${last}"/>` : '') +
+		(filter ? `<autoFilter ref="A1:${last}"/>` : '') +
 		'</worksheet>';
 	const quoted = `'${name.replace(/'/g, "''")}'`;
 
@@ -157,7 +199,7 @@ export async function writeXlsx({ sheetName, header: titles, rows }: XlsxSheet):
 		'_rels/.rels': `${HEAD}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
 		'xl/workbook.xml':
 			`${HEAD}<workbook xmlns="${NS}" xmlns:r="${REL}"><sheets><sheet name="${esc(name)}" sheetId="1" r:id="rId1"/></sheets>` +
-			(colCount
+			(filter
 				? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${esc(quoted)}!$A$1:$${names[colCount - 1]}$${rows.length + 1}</definedName></definedNames>`
 				: '') +
 			'</workbook>',

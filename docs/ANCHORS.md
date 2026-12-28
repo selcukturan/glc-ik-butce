@@ -59,6 +59,7 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 | `d01_datatable.md`       | `hücre-aralığı-ve-çoklu-seçim`                              | `cell-range-and-multi-selection`                                        |
 | `d01_datatable.md`       | `kopyalama-ve-yapıştırma`                                   | `copy-and-paste`                                                        |
 | `d01_datatable.md`       | `excele-aktarma-xlsx`                                       | `export-to-excel-xlsx`                                                  |
+| `d01_datatable.md`       | `kendi-excel-dosyanızı-yazma-ve-okuma`                      | `writing-and-reading-your-own-excel-files`                              |
 | `d01_datatable.md`       | `hücre-düzenleme`                                           | `cell-editing`                                                          |
 | `d01_datatable.md`       | `tablo-tarafı`                                              | `table-side`                                                            |
 | `d01_datatable.md`       | `sayfa-tarafı-önerilen-kalıp`                               | `page-side-recommended-pattern`                                         |

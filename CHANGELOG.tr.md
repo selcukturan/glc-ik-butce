@@ -11,6 +11,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 ### Eklendi
 
 - **DataTable: yerel veri** (`dt.createLocalList(() => rows, { sort })`): tablo sunucu sorgusu olmadan sayfanın kendi dizisiyle de çalışır. Sıralama tarayıcıda yapılır; satır eklenince, silinince ya da düzenlenince kaydırma ve aktif kayıt yerinde kalır. Yeni demo sayfası: Veri Tablosu → Demolar → Yerel Veri (menü kaydı PocketBase yeniden başlayınca migration'la eklenir). Belge: `d01_datatable`. Test: datatable-local.
+- **Excel okuyucu** (`src/lib/utils/xlsx-read.ts`; `readXlsx`, `readTable`): `.xlsx` dosyası tarayıcıda okunur, başlıklara göre satırlara çevrilir; bağımlılık yok. Hata iletileri seçili dilde. Belge: `d01_datatable`. Test: xlsx.
+- **Excel yazıcı** (`writeXlsx`): formül, kırmızı / sarı işaretli hücre, ISO metin olarak tarih ve `plain: true` (başlık biçimi, dondurma ve filtre yok). `''` artık boş metin hücresi yazar, `null` yazmaz. İndirme ortak: `downloadXlsx` (`src/lib/utils/xlsx-download.ts`).
 
 ## [0.2.5] - 2026-12-23
 
