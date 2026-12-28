@@ -681,11 +681,13 @@ test('footer: sum(2), avg(2), max(), count() ve fonksiyon yüklü satırlardan h
 			.locator('[data-slc-table-footercell]')
 			.nth(row * colCount + col);
 
-	// Sayıları yapıştır: 10 ve 20,5
+	// Sayıları yapıştır: 20,5 ve 10. Büyük olan üstte: varsayılan sıralama (-sayı) kayıttan sonra liste tazelenince satırların
+	// yerini değiştirmez, denetim yanıtın hızına bağlı olmaz.
 	await cell(page, 0, 5).click();
-	await page.evaluate(() => navigator.clipboard.writeText('10\n20,5'));
+	await page.evaluate(() => navigator.clipboard.writeText('20,5\n10'));
 	await page.keyboard.press('Control+v');
-	await expect(cell(page, 1, 5)).toHaveText('20,5');
+	await expect(cell(page, 0, 5)).toHaveText('20,5');
+	await expect(cell(page, 1, 5)).toHaveText('10');
 
 	await expect(footer(0, 4)).toHaveText('Toplam'); // çeviri anahtarı (dt_footer_sum)
 	await expect(footer(0, 5)).toHaveText('30,50'); // sum(2)

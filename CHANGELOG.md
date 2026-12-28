@@ -14,6 +14,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 - **Excel reader** (`src/lib/utils/xlsx-read.ts`; `readXlsx`, `readTable`): reads an `.xlsx` file in the browser and turns it into rows by header; no dependency. Error messages are in the selected language. Doc: `d01_datatable`. Test: xlsx.
 - **Excel writer** (`writeXlsx`): formulas, cells marked red / yellow, dates as ISO text and `plain: true` (no header style, frozen row or filter). `''` now writes an empty text cell, `null` writes none. Shared download: `downloadXlsx` (`src/lib/utils/xlsx-download.ts`).
 
+### Fixed
+
+- **Tests:** the footer totals test no longer depends on how fast the save response arrives: the pasted numbers follow the default sort, so rows do not swap when the list refreshes (datatable).
+
 ## [0.2.5] - 2026-12-23
 
 ### Changed

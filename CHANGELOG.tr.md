@@ -14,6 +14,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Excel okuyucu** (`src/lib/utils/xlsx-read.ts`; `readXlsx`, `readTable`): `.xlsx` dosyası tarayıcıda okunur, başlıklara göre satırlara çevrilir; bağımlılık yok. Hata iletileri seçili dilde. Belge: `d01_datatable`. Test: xlsx.
 - **Excel yazıcı** (`writeXlsx`): formül, kırmızı / sarı işaretli hücre, ISO metin olarak tarih ve `plain: true` (başlık biçimi, dondurma ve filtre yok). `''` artık boş metin hücresi yazar, `null` yazmaz. İndirme ortak: `downloadXlsx` (`src/lib/utils/xlsx-download.ts`).
 
+### Düzeltildi
+
+- **Testler:** footer hesapları testi kayıt yanıtının hızına bağlı değil: yapıştırılan sayılar varsayılan sıralamayla aynı yönde, liste tazelenince satırlar yer değiştirmez (datatable).
+
 ## [0.2.5] - 2026-12-23
 
 ### Değişti
