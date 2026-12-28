@@ -143,6 +143,14 @@ export const en = {
 		'Start typing, press F2 or Enter, or double-click; Ctrl/⌘+V pastes. "Text (Optional)" is not editable on checked rows, "Text (Required)" cannot be empty.',
 	dt_demo_row_actions_desc:
 		'Actions column, context menu (ContextMenu key, Shift+F10) and deletion (the Delete key removes selected rows). Double-click or Enter activates the row.',
+	dt_demo_local_desc: "Rows come from the page's own array, not from the server. Sorting, adding, deleting and cell editing happen in the browser; nothing is saved.",
+	dt_demo_local_name: 'Product',
+	dt_demo_local_quantity: 'Quantity',
+	dt_demo_local_price: 'Price',
+	dt_demo_local_in_stock: 'In stock',
+	dt_demo_local_new: 'New product',
+	dt_demo_local_add: 'Add row',
+	dt_demo_local_count: '{count} rows',
 	dt_demo_footer_desc: 'Footer rows: sum, avg, min, max, count shortcuts and a function. Totals are computed from the records on this page only.',
 	dt_demo_appearance_desc:
 		'Frozen columns (left and right), borders, density, row class and theme variables. User settings (bottom bar button, column resizing) are saved with persist.',
@@ -243,6 +251,7 @@ export const en = {
 	'menu.data_table.demos.keyboard': 'Keyboard and Copy',
 	'menu.data_table.demos.cell_edit': 'Cell Editing',
 	'menu.data_table.demos.row_actions': 'Row Actions',
+	'menu.data_table.demos.local': 'Local Data',
 	'menu.data_table.demos.footer': 'Footer',
 	'menu.data_table.demos.appearance': 'Appearance',
 	'menu.data_table.demos.snippets': 'Snippets',

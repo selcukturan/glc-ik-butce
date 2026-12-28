@@ -8,6 +8,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+### Added
+
+- **DataTable: local data** (`dt.createLocalList(() => rows, { sort })`): the table also works with the page's own array, without a server query. Sorting happens in the browser; when rows are added, deleted or edited, the scroll position and the active record stay in place. New demo page: Data Table → Demos → Local Data (the menu entry is added by a migration when PocketBase restarts). Doc: `d01_datatable`. Test: datatable-local.
+
 ## [0.2.5] - 2026-12-23
 
 ### Changed

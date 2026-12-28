@@ -9,7 +9,7 @@ export { default as Value } from './Value.svelte';
 
 export type { Column, ColumnType, Footer, FooterValue } from './types.js';
 export { parseAggregate, aggregate, formatAggregate, type Aggregate, type AggregateFn } from './utils/footer.js';
-export { parseSort, formatSort, nextSort, isValidSort, type SortEntry, type SortDir } from './utils/sort.js';
+export { parseSort, formatSort, nextSort, isValidSort, sortRows, type SortEntry, type SortDir } from './utils/sort.js';
 export { defineFilters, type Filters, type FilterDef, type FilterType, type FilterValues } from './utils/filter.js';
 export { defineTable, type Table, type TableColumnDef, type ColumnOverride, type ExtraColumn } from './utils/table.js';
 export {
@@ -27,7 +27,8 @@ export {
 } from './state/context.svelte.js';
 export type { SelectionMode, RowId } from './state/selection.svelte.js';
 export type { CellEditEvent, EditorKind } from './state/editing.svelte.js';
-export { createList, ListState, type ListOptions } from './state/list-state.svelte.js';
+export { createList, ListState, type ListOptions, type ListSource, type TableQuery } from './state/list-state.svelte.js';
+export { createLocalList, LocalList, type LocalListOptions } from './state/local-list.svelte.js';
 export { createCellEdit, type CellEditOptions } from './state/cell-edit.js';
 export { createRowDelete, type RowDeleteOptions } from './state/row-delete.js';
 

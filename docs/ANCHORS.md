@@ -4,7 +4,7 @@ Bu tablo `docs/tr/` ve `docs/en/` altındaki her belgenin tüm H2 ve H3 başlık
 
 Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri değişmedi):
 
-- `d01_datatable.md`: `hızlı-başlangıç`, `kolonlar`, `olaylar`, `satır-seçimi`, `sıralama`, `hücre-düzenleme`, `footer`, `renderın-tam-kontrolü-snippetler`, `dışarıdan-erişim-bindthis`, `filtreler-definefilters-filterbar`, `klavye-ve-fare`, `satır-silme-createrowdelete`, `görünüm-ve-kullanıcı-ayarları`
+- `d01_datatable.md`: `hızlı-başlangıç`, `yerel-veri-createlocallist`, `kolonlar`, `olaylar`, `satır-seçimi`, `sıralama`, `hücre-düzenleme`, `footer`, `renderın-tam-kontrolü-snippetler`, `dışarıdan-erişim-bindthis`, `filtreler-definefilters-filterbar`, `klavye-ve-fare`, `satır-silme-createrowdelete`, `görünüm-ve-kullanıcı-ayarları`
 - `d02_layout.md`: `uygulanması-3c`
 
 | dosya                    | tr slug                                                     | en slug                                                                 |
@@ -43,6 +43,7 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 | `d01_datatable.md`       | `hızlı-başlangıç`                                           | `quick-start`                                                           |
 | `d01_datatable.md`       | `mimari`                                                    | `architecture`                                                          |
 | `d01_datatable.md`       | `liststate-createlist`                                      | `liststate-createlist`                                                  |
+| `d01_datatable.md`       | `yerel-veri-createlocallist`                                | `local-data-createlocallist`                                            |
 | `d01_datatable.md`       | `tablo-tanımı-definetable`                                  | `table-definition-definetable`                                          |
 | `d01_datatable.md`       | `sayfada-kolonlar-columnsforitem`                           | `columns-on-the-page-columnsforitem`                                    |
 | `d01_datatable.md`       | `filtreler-definefilters-filterbar`                         | `filters-definefilters-filterbar`                                       |

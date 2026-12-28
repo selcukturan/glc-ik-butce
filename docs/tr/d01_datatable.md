@@ -24,6 +24,7 @@ PocketBase listelerini SvelteKit remote functions ile gösteren, düzenleyen ve 
 - [Hızlı başlangıç](#hızlı-başlangıç)
 - [Mimari](#mimari)
 - [ListState (`createList`)](#liststate-createlist)
+- [Yerel veri (`createLocalList`)](#yerel-veri-createlocallist)
 - [Tablo tanımı (`defineTable`)](#tablo-tanımı-definetable)
 - [Filtreler (`defineFilters`, `FilterBar`)](#filtreler-definefilters-filterbar)
 - [Kolonlar](#kolonlar)
@@ -133,7 +134,8 @@ datatable/
 | `state/selection.svelte.ts`                         | `RowSelection`: satır seçimi (`id` ile).                                                                                                                                                                                  |
 | `state/editing.svelte.ts`                           | `CellEditor`: hücre düzenleme, doğrulama, yapıştırma, "kaydediliyor" durumu.                                                                                                                                              |
 | `state/list-state.svelte.ts`                        | `ListState` / `createList`: filtre, sayfalama, sıralama ve sorgu.                                                                                                                                                         |
-| `utils/sort.ts`                                     | Sıralama metni: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (saf; sunucuda da kullanılır).                                                                                                                       |
+| `state/local-list.svelte.ts`                        | `LocalList` / `createLocalList`: tarayıcıdaki satırlar, tarayıcıda sıralama.                                                                                                                                              |
+| `utils/sort.ts`                                     | Sıralama metni: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (saf; sunucuda da kullanılır); satırları sıralama: `sortRows`.                                                                                       |
 | `utils/footer.ts`                                   | Footer kısayolları: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                                                     |
 | `utils/format.ts`                                   | Intl biçimlendirici önbelleği: `numberFormat`, `dateFormat` (her seçenek + dil için bir kez kurulur).                                                                                                                     |
 | `utils/filter.ts`                                   | `defineFilters`: filtre tanımından doğrulama şeması, güvenli PocketBase filtresi ve FilterBar alanları.                                                                                                                   |
@@ -156,7 +158,7 @@ Tasarım ilkeleri:
 
 ## ListState (`createList`)
 
-Liste sayfasının tek kontrol noktasıdır: filtre, sayfalama, sıralama ve sorgu burada tutulur. DataTable'ın tek veri kaynağıdır (`list={list}`, zorunlu): sorgu, sıralama (`setSort`) ve sayfalama (`paginate`) buradan okunur. Sorgu `ListResult` (sayfalı) ya da dizi (sayfalamasız) döndürebilir.
+Liste sayfasının tek kontrol noktasıdır: filtre, sayfalama, sıralama ve sorgu burada tutulur. DataTable'ın veri kaynağıdır (`list={list}`, zorunlu; sunucusuz satırlar için bkz. [Yerel veri](#yerel-veri-createlocallist)): sorgu, sıralama (`setSort`) ve sayfalama (`paginate`) buradan okunur. Sorgu `ListResult` (sayfalı) ya da dizi (sayfalamasız) döndürebilir.
 
 ```ts
 const list = dt.createList(getList, listParamsSchema, { autoLoad: true });
@@ -186,6 +188,29 @@ await updateCells([args]).updates(
 
 > [!NOTE]
 > Her `search` / `paginate` / `setSort` yeni bir sorgu örneği üretir (parametrelerde `timestamp` vardır). `refresh()` ve `.updates()` ise aynı örneği tazeler. Tablo yeni sorgunun verisi gelince en üste kayar; tazelemede konumu korur.
+
+---
+
+## Yerel veri (`createLocalList`)
+
+Satırlar sunucudan sorgulanmıyorsa (formda biriken kalemler, dosyadan okunan liste, hesaplanan sonuç) DataTable'a `createList` yerine `createLocalList` verilir. Sıralama tarayıcıda yapılır; gezinme, seçim, kopyala/yapıştır, footer ve Excel'e aktarma aynıdır.
+
+```svelte
+<script lang="ts">
+	let rows = $state<Item[]>([]);
+	const list = dt.createLocalList(() => rows, { sort: '-price' });
+</script>
+
+<dt.DataTable {list} {columns} onCellEdit={({ row, field, value }) => void Object.assign(row, { [field]: value })} />
+```
+
+- **Satırların sahibi sayfadır:** ekleme, silme ve düzenleme doğrudan `rows` üzerinde yapılır, tablo kendiliğinden güncellenir. `refresh` ya da `updates` yoktur.
+- **Konum korunur:** satırlar değişince kaydırma ve aktif kayıt yerinde kalır; yalnızca sıralama değişince tablo en üste döner.
+- **Süzme:** fonksiyonun içinde yapılır: `createLocalList(() => rows.filter((row) => row.active))`. `FilterBar` sunucu sorgusu içindir.
+- **Sıralama:** sayılar ve `Date` büyüklüğe, diğer değerler metin olarak uygulamanın diline göre. Boş değerler iki yönde de sonda. Kod: `sortRows` (`utils/sort.ts`).
+- **Sayfalama yoktur:** sanal kaydırma yalnızca görünen satırları çizer.
+- **`$state.raw` kullanılıyorsa** satır yerinde değiştirilmez, dizi yenilenir: `rows = rows.map((r) => (r.id === row.id ? { ...r, [field]: value } : r))`.
+- **Silinen satır seçiliyse** seçimden `table.helpers.deselect([id])` ile çıkarılır. `createCellEdit` ve `createRowDelete` sunucu komutları içindir.
 
 ---
 
@@ -356,7 +381,7 @@ type Column<TData> = {
 
 | Prop                                                    | Tip                                                                                             | Varsayılan               | Açıklama                                                                                                       |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `list`                                                  | `ListSource`                                                                                    | **zorunlu**              | `createList` sonucu: sorgu, sıralama ve sayfalama buradan gelir.                                               |
+| `list`                                                  | `ListSource`                                                                                    | **zorunlu**              | `createList` (sunucu) ya da `createLocalList` (yerel) sonucu: veri, sıralama ve sayfalama buradan gelir.       |
 | `columns`                                               | `Column[]`                                                                                      | **zorunlu**              |                                                                                                                |
 | `footers`                                               | `Footer[]`                                                                                      | `[]`                     | Footer satırları (bkz. [Footer](#footer)).                                                                     |
 | `selection`                                             | `'none' \| 'single' \| 'multiple'`                                                              | `'none'`                 | Satır seçimi.                                                                                                  |
@@ -1067,7 +1092,7 @@ npm run test:e2e
 
 ## Demolar
 
-Uygulamada **Veri Tablosu → Demolar** altında her özellik ayrı bir sayfada gösterilir ([`data-table/demos/`](<../../src/routes/(app)/app/data-table/demos/>)). Hepsi Basit CRUD'un remote fonksiyonlarını kullanır (`demo_crud`); başlıktaki "Belge" bağlantısı bu belgede ilgili bölüme gider. Ortak çerçeve `DemoPage.svelte` (başlık ve açıklama, belge bağlantısı, demo verisi düğmesi, isteğe bağlı araç çubuğu ve bilgi alanı).
+Uygulamada **Veri Tablosu → Demolar** altında her özellik ayrı bir sayfada gösterilir ([`data-table/demos/`](<../../src/routes/(app)/app/data-table/demos/>)). Yerel Veri dışında hepsi Basit CRUD'un remote fonksiyonlarını kullanır (`demo_crud`); başlıktaki "Belge" bağlantısı bu belgede ilgili bölüme gider. Ortak çerçeve `DemoPage.svelte` (başlık ve açıklama, belge bağlantısı, demo verisi düğmesi, isteğe bağlı araç çubuğu ve bilgi alanı).
 
 | Sayfa                 | Gösterdiği                                                                                   |
 | --------------------- | -------------------------------------------------------------------------------------------- |
@@ -1080,6 +1105,7 @@ Uygulamada **Veri Tablosu → Demolar** altında her özellik ayrı bir sayfada 
 | Klavye ve Kopyalama   | Gezinme, Ctrl+C, `onActiveCellChange`, `onCopy` (salt okunur)                                |
 | Hücre Düzenleme       | `createCellEdit`, doğrulama, satıra göre düzenlenebilirlik (`override.editable`), yapıştırma |
 | Satır Eylemleri       | İşlem kolonu, sağ tık menüsü, `createRowDelete`, `onRowActivate`                             |
+| Yerel Veri            | `createLocalList`: sayfanın dizisi; ekleme, silme, düzenleme, tarayıcıda sıralama            |
 | Footer                | `sum` / `avg` / `min` / `max` / `count` ve fonksiyon                                         |
 | Görünüm               | `freezeLeft/Right`, `borders`, `density`, `rowClass`, `--dt-*` değişkenleri                  |
 | Snippet'ler           | `headerRow` / `dataRow` / `footerRow`, `statusbar` + `onVisibleRowsChange`                   |

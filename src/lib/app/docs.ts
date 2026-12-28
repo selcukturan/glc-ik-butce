@@ -33,6 +33,7 @@ const pageDocs: Record<string, PageDoc> = {
 	[`${APP}/data-table/demos/keyboard`]: datatable('klavye-ve-fare', 'keyboard-and-mouse'),
 	[`${APP}/data-table/demos/cell-edit`]: datatable('hücre-düzenleme', 'cell-editing'),
 	[`${APP}/data-table/demos/row-actions`]: datatable('satır-silme-createrowdelete', 'row-deletion-createrowdelete'),
+	[`${APP}/data-table/demos/local`]: datatable('yerel-veri-createlocallist', 'local-data-createlocallist'),
 	[`${APP}/data-table/demos/footer`]: datatable('footer', 'footer'),
 	[`${APP}/data-table/demos/appearance`]: datatable('görünüm-ve-kullanıcı-ayarları', 'appearance-and-user-settings'),
 	[`${APP}/data-table/demos/snippets`]: datatable('renderın-tam-kontrolü-snippetler', 'full-render-control-snippets'),

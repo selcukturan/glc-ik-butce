@@ -14,6 +14,7 @@ const DEMOS: [path: string, title: string, anchor: string][] = [
 	['keyboard', 'Klavye ve Kopyalama', 'klavye-ve-fare'],
 	['cell-edit', 'Hücre Düzenleme', 'hücre-düzenleme'],
 	['row-actions', 'Satır Eylemleri', 'satır-silme-createrowdelete'],
+	['local', 'Yerel Veri', 'yerel-veri-createlocallist'],
 	['footer', 'Footer', 'footer'],
 	['appearance', 'Görünüm', 'görünüm-ve-kullanıcı-ayarları'],
 	['snippets', "Snippet'ler", 'renderın-tam-kontrolü-snippetler'],

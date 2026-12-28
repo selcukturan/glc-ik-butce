@@ -1,3 +1,5 @@
+import { isEmpty } from './value.js';
+
 /**
  * Sıralama metni (PocketBase biçimi): alanlar virgülle ayrılır, '-' azalan, ilk alan öncelikli.
  *   'text_required'                 → text_required artan
@@ -39,4 +41,28 @@ export const isValidSort = (sort: string, allowed: readonly string[]): boolean =
 	const parts = sort.split(',').map((p) => p.trim());
 	const fields = parts.map((p) => p.replace(/^[-+]/, ''));
 	return parts.every((p) => /^[-+]?[A-Za-z_][A-Za-z0-9_]*$/.test(p)) && fields.every((f) => allowed.includes(f)) && new Set(fields).size === fields.length;
+};
+
+/**
+ * Satırları tarayıcıda sıralar (bkz. LocalList); yeni dizi döndürür, verilen dizi değişmez. Boş değerler (null, undefined, '')
+ * her iki yönde de sonda. Sayı ve Date büyüklüğe, diğerleri metin olarak dilin alfabesine göre. Eşit satırlar sırasını korur.
+ */
+export const sortRows = <T>(rows: readonly T[], sort: string, locale: string): T[] => {
+	const entries = parseSort(sort);
+	if (entries.length === 0) return [...rows];
+	const collator = new Intl.Collator(locale);
+	const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
+	return [...rows].sort((a, b) => {
+		for (const { field, dir } of entries) {
+			const x = comparable(a[field as keyof T]);
+			const y = comparable(b[field as keyof T]);
+			if (isEmpty(x) || isEmpty(y)) {
+				if (isEmpty(x) && isEmpty(y)) continue;
+				return isEmpty(x) ? 1 : -1;
+			}
+			const diff = typeof x === 'number' && typeof y === 'number' ? x - y : collator.compare(String(x), String(y));
+			if (diff) return dir === 'desc' ? -diff : diff;
+		}
+		return 0;
+	});
 };

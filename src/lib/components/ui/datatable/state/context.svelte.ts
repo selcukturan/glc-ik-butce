@@ -125,7 +125,7 @@ const estimatePx = (width: Width): number => {
 
 export interface MainProps<TData extends Row> {
 	// Data structure
-	// Tek veri kaynağı: createList sonucu (sorgu, sıralama, sayfalama). Sorgu ListResult (sayfalı) ya da dizi döndürebilir.
+	// Tek veri kaynağı: createList (remote sorgu; ListResult ya da dizi döndürür) ya da createLocalList (tarayıcıdaki satırlar) sonucu
 	list: ListSource<ListResult<TData>> | ListSource<TData[]>; // required
 	// Table structure
 	columns: Column<TData>[]; // required

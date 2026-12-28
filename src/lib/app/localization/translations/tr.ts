@@ -139,6 +139,14 @@ export const tr = {
 		'Yazmaya başlayın, F2, Enter ya da çift tıklayın; Ctrl/⌘+V yapıştırır. Onaylı satırlarda "Metin (İsteğe Bağlı)" düzenlenemez, "Metin (Gerekli)" boş bırakılamaz.',
 	dt_demo_row_actions_desc:
 		'İşlem kolonu, sağ tık menüsü (ContextMenu tuşu, Shift+F10) ve silme (Delete tuşu seçili satırları siler). Çift tıklama ya da Enter satırı açar.',
+	dt_demo_local_desc: 'Satırlar sunucudan değil sayfanın kendi dizisinden gelir. Sıralama, ekleme, silme ve hücre düzenleme tarayıcıda yapılır; hiçbir şey kaydedilmez.',
+	dt_demo_local_name: 'Ürün',
+	dt_demo_local_quantity: 'Miktar',
+	dt_demo_local_price: 'Fiyat',
+	dt_demo_local_in_stock: 'Stokta',
+	dt_demo_local_new: 'Yeni ürün',
+	dt_demo_local_add: 'Satır ekle',
+	dt_demo_local_count: '{count} satır',
 	dt_demo_footer_desc: 'Footer satırları: sum, avg, min, max, count kısayolları ve fonksiyon. Hesaplar yalnızca bu sayfadaki kayıtlardan yapılır.',
 	dt_demo_appearance_desc:
 		"Sabit kolonlar (sol ve sağ), kenarlık, yoğunluk, satır class'ı ve tema değişkenleri. Kullanıcı ayarları (alt bardaki düğme, kolon genişletme) persist ile saklanır.",
@@ -239,6 +247,7 @@ export const tr = {
 	'menu.data_table.demos.keyboard': 'Klavye ve Kopyalama',
 	'menu.data_table.demos.cell_edit': 'Hücre Düzenleme',
 	'menu.data_table.demos.row_actions': 'Satır Eylemleri',
+	'menu.data_table.demos.local': 'Yerel Veri',
 	'menu.data_table.demos.footer': 'Footer',
 	'menu.data_table.demos.appearance': 'Görünüm',
 	'menu.data_table.demos.snippets': "Snippet'ler",

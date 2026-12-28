@@ -8,7 +8,7 @@
 	// düğmesi (yalnızca izni olanlar), isteğe bağlı araç çubuğu (filtreler) ve tablonun altında bilgi alanı.
 	type Props = {
 		description: string; // çeviri anahtarı
-		list: { refresh: () => unknown };
+		list?: { refresh: () => unknown }; // demo verisi düğmesi için; yerel veride yok
 		tools?: Snippet; // başlığın altındaki araç çubuğu (ör. FilterBar)
 		info?: Snippet; // tablonun altındaki bilgi alanı (ör. olay günlüğü)
 		children: Snippet; // tablo
@@ -20,7 +20,7 @@
 <Page>
 	<Page.Header>
 		<Page.Header.Title description={t(description)}>
-			<SeedButton {list} />
+			{#if list}<SeedButton {list} />{/if}
 		</Page.Header.Title>
 	</Page.Header>
 	{#if tools}

@@ -8,6 +8,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+### Eklendi
+
+- **DataTable: yerel veri** (`dt.createLocalList(() => rows, { sort })`): tablo sunucu sorgusu olmadan sayfanın kendi dizisiyle de çalışır. Sıralama tarayıcıda yapılır; satır eklenince, silinince ya da düzenlenince kaydırma ve aktif kayıt yerinde kalır. Yeni demo sayfası: Veri Tablosu → Demolar → Yerel Veri (menü kaydı PocketBase yeniden başlayınca migration'la eklenir). Belge: `d01_datatable`. Test: datatable-local.
+
 ## [0.2.5] - 2026-12-23
 
 ### Değişti

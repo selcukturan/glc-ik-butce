@@ -105,9 +105,17 @@ export function createList<TSchema extends v.GenericSchema<unknown, ListParams>,
 	return new ListState<TParams, TResult>((params) => fetch(params as v.InferInput<TSchema>), defaults, options);
 }
 
-// DataTable'ın ListState'ten okuduğu kısım (farklı TParams'lar için ortak tip)
+// Tablonun sorgudan okuduğu kısım: remote sorgu (RemoteQuery) buna uyar, yerel liste (LocalList) aynı biçimi kendisi üretir
+export type TableQuery<TResult> = {
+	readonly current: TResult | undefined;
+	readonly ready: boolean;
+	readonly loading: boolean;
+	readonly error: App.Error | undefined;
+};
+
+// DataTable'ın veri kaynağı: ListState (remote) ya da LocalList (tarayıcıdaki satırlar)
 export type ListSource<TResult> = {
-	readonly query: RemoteQuery<TResult> | undefined;
+	readonly query: TableQuery<TResult> | undefined;
 	readonly sort: string;
 	readonly paginate: (p: { page: number; perPage: number }) => void;
 	readonly setSort: (sort: string) => void;

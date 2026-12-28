@@ -24,6 +24,7 @@ A virtual-scrolling (row-recycling) data table for displaying, editing, and sele
 - [Quick start](#quick-start)
 - [Architecture](#architecture)
 - [ListState (`createList`)](#liststate-createlist)
+- [Local data (`createLocalList`)](#local-data-createlocallist)
 - [Table definition (`defineTable`)](#table-definition-definetable)
 - [Filters (`defineFilters`, `FilterBar`)](#filters-definefilters-filterbar)
 - [Columns](#columns)
@@ -133,7 +134,8 @@ datatable/
 | `state/selection.svelte.ts`                         | `RowSelection`: row selection (by `id`).                                                                                                                                                                      |
 | `state/editing.svelte.ts`                           | `CellEditor`: cell editing, validation, paste, "saving" state.                                                                                                                                                |
 | `state/list-state.svelte.ts`                        | `ListState` / `createList`: filter, pagination, sorting, and query.                                                                                                                                           |
-| `utils/sort.ts`                                     | Sort string utilities: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (pure; also used on the server).                                                                                                  |
+| `state/local-list.svelte.ts`                        | `LocalList` / `createLocalList`: rows in the browser, sorted in the browser.                                                                                                                                  |
+| `utils/sort.ts`                                     | Sort string utilities: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (pure; also used on the server); sorting rows: `sortRows`.                                                                        |
 | `utils/footer.ts`                                   | Footer shortcuts: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                                           |
 | `utils/format.ts`                                   | Intl formatter cache: `numberFormat`, `dateFormat` (instantiated once per options + locale).                                                                                                                  |
 | `utils/filter.ts`                                   | `defineFilters`: validation schema, safe PocketBase filter, and FilterBar fields from a filter definition.                                                                                                    |
@@ -156,7 +158,7 @@ Design principles:
 
 ## ListState (`createList`)
 
-The single control point for a list page: holds filter, pagination, sort, and query. It is the sole data source for DataTable (`list={list}`, required): query, sorting (`setSort`), and pagination (`paginate`) are read from it. The query may return a `ListResult` (paginated) or an array (unpaginated).
+The single control point for a list page: holds filter, pagination, sort, and query. It is the data source for DataTable (`list={list}`, required; for rows without a server see [Local data](#local-data-createlocallist)): query, sorting (`setSort`), and pagination (`paginate`) are read from it. The query may return a `ListResult` (paginated) or an array (unpaginated).
 
 ```ts
 const list = dt.createList(getList, listParamsSchema, { autoLoad: true });
@@ -186,6 +188,29 @@ await updateCells([args]).updates(
 
 > [!NOTE]
 > Every `search` / `paginate` / `setSort` produces a new query instance (parameters include a `timestamp`). `refresh()` and `.updates()` refresh the same instance. The table scrolls to the top when data arrives from a new query, and preserves scroll position on refresh.
+
+---
+
+## Local data (`createLocalList`)
+
+When rows are not queried from the server (line items collected in a form, a list read from a file, a computed result), pass `createLocalList` to DataTable instead of `createList`. Sorting happens in the browser; navigation, selection, copy/paste, footers and Excel export work the same.
+
+```svelte
+<script lang="ts">
+	let rows = $state<Item[]>([]);
+	const list = dt.createLocalList(() => rows, { sort: '-price' });
+</script>
+
+<dt.DataTable {list} {columns} onCellEdit={({ row, field, value }) => void Object.assign(row, { [field]: value })} />
+```
+
+- **The page owns the rows:** add, delete and edit directly on `rows`; the table updates by itself. There is no `refresh` or `updates`.
+- **Position is kept:** when rows change, the scroll position and the active record stay in place; the table returns to the top only when the sort changes.
+- **Filtering:** done inside the function: `createLocalList(() => rows.filter((row) => row.active))`. `FilterBar` is for server queries.
+- **Sorting:** numbers and `Date` by magnitude, other values as text in the app's language. Empty values come last in both directions. Code: `sortRows` (`utils/sort.ts`).
+- **No pagination:** virtual scrolling renders only the visible rows.
+- **With `$state.raw`,** do not mutate the row in place, replace the array: `rows = rows.map((r) => (r.id === row.id ? { ...r, [field]: value } : r))`.
+- **If a deleted row was selected,** remove it from the selection with `table.helpers.deselect([id])`. `createCellEdit` and `createRowDelete` are for server commands.
 
 ---
 
@@ -356,7 +381,7 @@ type Column<TData> = {
 
 | Prop                                                    | Type                                                                                            | Default              | Description                                                                                                                      |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `list`                                                  | `ListSource`                                                                                    | **required**         | Result of `createList`: supplies query, sorting, and pagination.                                                                 |
+| `list`                                                  | `ListSource`                                                                                    | **required**         | Result of `createList` (server) or `createLocalList` (local): supplies data, sorting, and pagination.                            |
 | `columns`                                               | `Column[]`                                                                                      | **required**         |                                                                                                                                  |
 | `footers`                                               | `Footer[]`                                                                                      | `[]`                 | Footer rows (see [Footer](#footer)).                                                                                             |
 | `selection`                                             | `'none' \| 'single' \| 'multiple'`                                                              | `'none'`             | Row selection mode.                                                                                                              |
@@ -1067,24 +1092,25 @@ npm run test:e2e
 
 ## Demos
 
-In the app under **Data Table → Demos**, each feature is demonstrated on its own page ([`data-table/demos/`](<../../src/routes/(app)/app/data-table/demos/>)). All use Simple CRUD's remote functions (`demo_crud`); the "Doc" link in the header jumps to the corresponding section in this document. Shared shell: `DemoPage.svelte` (title and description, doc link, demo data button, optional toolbar and info area).
+In the app under **Data Table → Demos**, each feature is demonstrated on its own page ([`data-table/demos/`](<../../src/routes/(app)/app/data-table/demos/>)). All except Local Data use Simple CRUD's remote functions (`demo_crud`); the "Doc" link in the header jumps to the corresponding section in this document. Shared shell: `DemoPage.svelte` (title and description, doc link, demo data button, optional toolbar and info area).
 
-| Page                 | Demonstrates                                                                   |
-| -------------------- | ------------------------------------------------------------------------------ |
-| Basic Usage          | List + hand-written columns: `<dt.DataTable {list} {columns} />`               |
-| Columns              | Types, fixed px width, alignment, hidden and non-resizable columns             |
-| Flexible Width       | `minmax(Npx,Xfr)` pattern                                                      |
-| Sorting & Pagination | Header click, Ctrl multi-sort, bottom-bar pagination; `list.sort`              |
-| Filters              | `FilterBar` + `TABLE.filters`                                                  |
-| Selection            | Row selection (`onSelectionChange`) and cell range summary (`onRangeChange`)   |
-| Keyboard & Copy      | Navigation, Ctrl+C, `onActiveCellChange`, `onCopy` (read-only)                 |
-| Cell Editing         | `createCellEdit`, validation, per-row editability (`override.editable`), paste |
-| Row Actions          | Actions column, context menu, `createRowDelete`, `onRowActivate`               |
-| Footer               | `sum` / `avg` / `min` / `max` / `count` and custom function                    |
-| Appearance           | `freezeLeft/Right`, `borders`, `density`, `rowClass`, `--dt-*` variables       |
-| Snippets             | `headerRow` / `dataRow` / `footerRow`, `statusbar` + `onVisibleRowsChange`     |
-| Events               | All events in a live log                                                       |
-| External Access      | `bind:this` → `helpers`, `states`                                              |
+| Page                 | Demonstrates                                                                    |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Basic Usage          | List + hand-written columns: `<dt.DataTable {list} {columns} />`                |
+| Columns              | Types, fixed px width, alignment, hidden and non-resizable columns              |
+| Flexible Width       | `minmax(Npx,Xfr)` pattern                                                       |
+| Sorting & Pagination | Header click, Ctrl multi-sort, bottom-bar pagination; `list.sort`               |
+| Filters              | `FilterBar` + `TABLE.filters`                                                   |
+| Selection            | Row selection (`onSelectionChange`) and cell range summary (`onRangeChange`)    |
+| Keyboard & Copy      | Navigation, Ctrl+C, `onActiveCellChange`, `onCopy` (read-only)                  |
+| Cell Editing         | `createCellEdit`, validation, per-row editability (`override.editable`), paste  |
+| Row Actions          | Actions column, context menu, `createRowDelete`, `onRowActivate`                |
+| Local Data           | `createLocalList`: the page's own array; add, delete, edit, sort in the browser |
+| Footer               | `sum` / `avg` / `min` / `max` / `count` and custom function                     |
+| Appearance           | `freezeLeft/Right`, `borders`, `density`, `rowClass`, `--dt-*` variables        |
+| Snippets             | `headerRow` / `dataRow` / `footerRow`, `statusbar` + `onVisibleRowsChange`      |
+| Events               | All events in a live log                                                        |
+| External Access      | `bind:this` → `helpers`, `states`                                               |
 
 - **`persist` on every table:** Every DataTable in the app has a unique `persist` key (`data-table-crud-simple`, `dt-demo-*`, `acl-*`).
 - **Demo data:** "Add 10,000 records" in the header seeds random records into `demo_crud` (`src/lib/remotes/demo.remote.ts`, `seedDemoRecords`; chunks of 50 via Batch API). The `demo.seed` resource (feature) is granted to no one: only developer and system roles (full access) see and run it; the server enforces `requirePermission('demo.seed')`.
