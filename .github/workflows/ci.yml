@@ -1,5 +1,5 @@
-# Her push ve pull request'te: kurulum, tip kontrolü, lint, build, ardından PocketBase'i Docker'da (npm run pb) açıp uçtan uca
-# testler ve PocketBase tiplerinin şemayla aynı olduğunun kontrolü. Canlıya dağıtımı etkilemez (Coolify push'u kendisi alır).
+# Her push ve pull request'te: kurulum, tip kontrolü, lint, build, birim testleri, ardından PocketBase ve PostgreSQL'i Docker'da
+# (npm run pb, npm run pg) açıp geçişler, uçtan uca testler ve PocketBase tiplerinin şemayla aynı olduğunun kontrolü. Canlıya dağıtımı etkilemez (Coolify push'u kendisi alır).
 name: CI
 
 on:
@@ -29,6 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run lint
+      - run: npm run test:unit
       - run: npm run build
 
   e2e:
@@ -47,10 +48,15 @@ jobs:
           # İmaj PocketBase'i ganigeorgiev.com'dan indirir; bağlantı ara sıra zaman aşımına uğruyor: 3 deneme
           for i in 1 2 3; do npm run pb && break; [ $i = 3 ] && exit 1; sleep 15; done
           for i in $(seq 1 60); do
-            curl -fsS http://127.0.0.1:8099/api/health && exit 0
+            curl -fsS http://127.0.0.1:8299/api/health && exit 0
             sleep 2
           done
           exit 1
+      - name: PostgreSQL (Docker) ve geçişler; ikinci çalıştırma da hatasız olmalı
+        run: |
+          npm run pg
+          npm run db:migrate
+          npm run db:migrate
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: PocketBase tipleri şemayla aynı mı (npm run pb:typegen)
@@ -60,7 +66,10 @@ jobs:
           git diff --exit-code -- src/lib/types/pocketbase-types.ts
       - name: PocketBase günlüğü
         if: failure()
-        run: docker logs c_pocketbase_slc
+        run: docker logs c_pocketbase_slc_glc
+      - name: PostgreSQL günlüğü
+        if: failure()
+        run: docker logs c_postgres_glc
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
