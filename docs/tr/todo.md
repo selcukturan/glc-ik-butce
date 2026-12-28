@@ -33,6 +33,13 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 
 - **`getAcl()` önbelleği yok:** her korunan remote çağrısında PocketBase'e 4 okuma (yalnızca aynı istek içinde paylaşılır: `server/acl.ts`, `WeakMap`). Gerekirse kısa süreli (ör. 30 sn) kullanıcı bazlı önbellek; yetki ekranındaki yazma önbelleği temizler.
 
+## Hata mesajları
+
+- **Eşlenmemiş PocketBase mesajları:** `error.ts` yalnızca dört doğrulama kodunu ve toplu işlem hatasını çeviri anahtarına bağlar; kalan PocketBase mesajları kullanıcıya olduğu gibi, İngilizce gösterilir.
+  - **Neden ertelendi:** işlevi bozmaz, yalnızca metin çevrilmemiş kalır (2026-12-23'te bir kullanıcı sorusu üzerine not edildi).
+  - **Yapılacak:** `pbCodeToMessageKey`'e kalan doğrulama kodları eklenir. `throwError` ve `throwFormError`'ın genel mesajı PocketBase metni yerine duruma göre (400, 403, 404, 429, 5xx) anahtar gönderir; zaten çeviri anahtarı olan mesajlar korunur. Listede olmayan kod için genel bir anahtar kullanılır, özgün mesaj sunucu günlüğüne yazılır.
+  - **Nereye dokunulur:** `src/lib/server/error.ts`, `src/lib/app/localization/translations/tr.ts` ve `en.ts`, `d00_core.md` (`throwFormError` tablosu; TR, EN).
+
 ## Form ve girdiler
 
 - **Form `markClean` effect'i:** kayıttan sonra formu temiz duruma döndüren `$effect` (`Form.svelte`) yerine bir `onsave` olayı. Bugünkü kullanım sorun çıkarmıyor; bekleniyor.

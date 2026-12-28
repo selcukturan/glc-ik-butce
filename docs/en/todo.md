@@ -33,6 +33,13 @@ Deferred work and open items. Once an item is completed, it is removed from here
 
 - **No `getAcl()` cache:** every protected remote call makes 4 reads to PocketBase (shared only within the same request via `server/acl.ts` `WeakMap`). If needed, add a short-lived (e.g. 30 s) per-user cache invalidated on writes from the permissions screen.
 
+## Error messages
+
+- **Unmapped PocketBase messages:** `error.ts` maps only four validation codes and the batch failure to translation keys; all other PocketBase messages are shown to the user as they are, in English.
+  - **Why deferred:** nothing breaks, the text just stays untranslated (noted on 2026-12-23 after a user question).
+  - **To do:** add the remaining validation codes to `pbCodeToMessageKey`. Have `throwError` and the general message in `throwFormError` send a key based on the status (400, 403, 404, 429, 5xx) instead of PocketBase's text, keeping messages that are already translation keys. Use a generic key for unlisted codes and write the original message to the server log.
+  - **Where to touch:** `src/lib/server/error.ts`, `src/lib/app/localization/translations/tr.ts` and `en.ts`, `d00_core.md` (`throwFormError` table; TR, EN).
+
 ## Forms and inputs
 
 - **Form `markClean` effect:** replace the `$effect` (`Form.svelte`) that resets the form to clean after save with an `onsave` event. Current behavior causes no issues; deferred.
