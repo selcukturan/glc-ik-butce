@@ -8,6 +8,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+## [0.2.6] - 2026-12-28
+
 ### Eklendi
 
 - **DataTable: yerel veri** (`dt.createLocalList(() => rows, { sort })`): tablo sunucu sorgusu olmadan sayfanın kendi dizisiyle de çalışır. Sıralama tarayıcıda yapılır; satır eklenince, silinince ya da düzenlenince kaydırma ve aktif kayıt yerinde kalır. Yeni demo sayfası: Veri Tablosu → Demolar → Yerel Veri (menü kaydı PocketBase yeniden başlayınca migration'la eklenir). Belge: `d01_datatable`. Test: datatable-local.
@@ -158,7 +160,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Güvenlik politikası:** `SECURITY.md` (TR: `SECURITY.tr.md`): desteklenen sürümler, açıkların GitHub üzerinden özel bildirimi, kapsam ve canlı demoda yük testi yapılmaması.
 - **Belgeler:** Türkçe ve İngilizce teknik belgeler (`docs/tr`, `docs/en`), kurulum ve dağıtım rehberleri; uygulama sayfalarında seçili dile göre **Belge** ve sayfanın koduna giden **Kod** bağlantıları.
 
-[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.5...HEAD
+[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...v0.2.3

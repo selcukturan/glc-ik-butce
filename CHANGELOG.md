@@ -8,6 +8,8 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-28
+
 ### Added
 
 - **DataTable: local data** (`dt.createLocalList(() => rows, { sort })`): the table also works with the page's own array, without a server query. Sorting happens in the browser; when rows are added, deleted or edited, the scroll position and the active record stay in place. New demo page: Data Table → Demos → Local Data (the menu entry is added by a migration when PocketBase restarts). Doc: `d01_datatable`. Test: datatable-local.
@@ -158,7 +160,8 @@ Not needed for a fresh install.
 - **Security policy:** `SECURITY.md` (TR: `SECURITY.tr.md`): supported versions, private vulnerability reporting through GitHub, scope, and no load testing on the live demo.
 - **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.
 
-[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...v0.2.3
