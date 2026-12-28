@@ -9,8 +9,8 @@ import { t } from '#lib/app/localization/index.js';
  * kayıtlı son değeri okunur. Tarih biçimli sayılar ISO metne çevrilir ("2024-10-07", saat varsa "2024-10-15T14:30:00");
  * 1904 tarih sistemi desteklenir. Sayılar görünüm biçiminden bağımsızdır ("1.000,00" görünen hücre 1000).
  * Okumaz: .xls, parolalı dosya, ZIP64, birleştirilmiş hücre bilgisi, yorumlar, görseller, biçim/renk.
- * Hücre gerçekte metinse ("07.10.24") metin kalır; ayrıştırmak çağıranın işidir. Saat-yalnız hücreler 1899-12-30
- * tarihli ISO metin olarak döner.
+ * Hücre gerçekte metinse ("07.10.24") metin kalır; ayrıştırmak çağıranın işidir. Saat-yalnız hücreler 1899-12-31
+ * (1904 sisteminde 1904-01-01) tarihli ISO metin olarak döner.
  *
  * @example
  * // Tarayıcıda; satırlar sonra bir remote command'a gönderilir

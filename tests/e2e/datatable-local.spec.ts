@@ -20,6 +20,10 @@ test('sortRows: sayı, metin (dile göre), tarih, çoklu alan; boşlar iki yönd
 	expect(names(sortRows(of('', 'Zarf', 'Çanta', 'Defter', 'Cam'), 'v', 'tr'))).toEqual(['Cam', 'Çanta', 'Defter', 'Zarf', '']);
 	const [early, late] = [new Date('2026-01-05'), new Date('2026-11-02')];
 	expect(names(sortRows(of(late, early), 'v', 'tr'))).toEqual([early, late]);
+	const invalid = new Date('geçersiz');
+	expect(names(sortRows(of(10, NaN, 2), 'v', 'tr'))).toEqual([2, 10, NaN]);
+	expect(names(sortRows(of(2, NaN, 10), '-v', 'tr'))).toEqual([10, 2, NaN]);
+	expect(names(sortRows(of(late, invalid, early), 'v', 'tr'))).toEqual([early, late, invalid]);
 	const rows = [
 		{ a: 1, b: 'x' },
 		{ a: 2, b: 'y' },

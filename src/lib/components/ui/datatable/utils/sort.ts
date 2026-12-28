@@ -45,20 +45,22 @@ export const isValidSort = (sort: string, allowed: readonly string[]): boolean =
 
 /**
  * Satırları tarayıcıda sıralar (bkz. LocalList); yeni dizi döndürür, verilen dizi değişmez. Boş değerler (null, undefined, '')
- * her iki yönde de sonda. Sayı ve Date büyüklüğe, diğerleri metin olarak dilin alfabesine göre. Eşit satırlar sırasını korur.
+ * ve NaN, geçersiz Date her iki yönde de sonda. Sayı ve Date büyüklüğe, diğerleri metin olarak dilin alfabesine göre.
+ * Eşit satırlar sırasını korur.
  */
 export const sortRows = <T>(rows: readonly T[], sort: string, locale: string): T[] => {
 	const entries = parseSort(sort);
 	if (entries.length === 0) return [...rows];
 	const collator = new Intl.Collator(locale);
 	const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
+	const isMissing = (value: unknown) => isEmpty(value) || Number.isNaN(value);
 	return [...rows].sort((a, b) => {
 		for (const { field, dir } of entries) {
 			const x = comparable(a[field as keyof T]);
 			const y = comparable(b[field as keyof T]);
-			if (isEmpty(x) || isEmpty(y)) {
-				if (isEmpty(x) && isEmpty(y)) continue;
-				return isEmpty(x) ? 1 : -1;
+			if (isMissing(x) || isMissing(y)) {
+				if (isMissing(x) && isMissing(y)) continue;
+				return isMissing(x) ? 1 : -1;
 			}
 			const diff = typeof x === 'number' && typeof y === 'number' ? x - y : collator.compare(String(x), String(y));
 			if (diff) return dir === 'desc' ? -diff : diff;

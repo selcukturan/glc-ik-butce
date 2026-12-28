@@ -8,11 +8,15 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+### Düzeltildi
+
+- **DataTable, yerel veri:** sıralanan kolonda `NaN` ya da geçersiz `Date` varsa satırlar yanlış sırada kalabiliyordu; bu değerler artık boşlar gibi her iki yönde de sonda. Test: datatable-local.
+
 ## [0.2.6] - 2026-12-28
 
 ### Eklendi
 
-- **DataTable: yerel veri** (`dt.createLocalList(() => rows, { sort })`): tablo sunucu sorgusu olmadan sayfanın kendi dizisiyle de çalışır. Sıralama tarayıcıda yapılır; satır eklenince, silinince ya da düzenlenince kaydırma ve aktif kayıt yerinde kalır. Yeni demo sayfası: Veri Tablosu → Demolar → Yerel Veri (menü kaydı temiz kurulumda gelir: `1757107394_initial_acl.js`). **Yükseltme:** var olan veritabanına menü kaydı eklenmez; demoyu menüde istiyorsanız Ayarlar → Yetkiler → Kaynaklar'dan ekleyin (anahtar `data_table.demos.local`, adres `/app/data-table/demos/local`) ve İzinler'den Herkes'e erişim verin. Belge: `d01_datatable`. Test: datatable-local.
+- **DataTable: yerel veri** (`dt.createLocalList(() => rows, { sort })`): tablo sunucu sorgusu olmadan sayfanın kendi dizisiyle de çalışır. Sıralama tarayıcıda yapılır; satır eklenince, silinince ya da düzenlenince kaydırma ve aktif kayıt yerinde kalır. Yeni demo sayfası: Veri Tablosu → Demolar → Yerel Veri (menü kaydı temiz kurulumda gelir: `1757107394_initial_acl.js`). **Yükseltme:** var olan veritabanına menü kaydı eklenmez; demoyu menüde istiyorsanız Ayarlar → Yetkiler → Kaynaklar'dan ekleyin (üst kaynak `data_table.demos`, anahtar `data_table.demos.local`, adres `/app/data-table/demos/local`) ve İzinler'den Herkes'e erişim verin. Uçtan uca testler de bu kaydı bekler. Belge: `d01_datatable`. Test: datatable-local.
 - **Excel okuyucu** (`src/lib/utils/xlsx-read.ts`; `readXlsx`, `readTable`): `.xlsx` dosyası tarayıcıda okunur, başlıklara göre satırlara çevrilir; bağımlılık yok. Hata iletileri seçili dilde. Belge: `d01_datatable`. Test: xlsx.
 - **Excel yazıcı** (`writeXlsx`): formül, kırmızı / sarı işaretli hücre, ISO metin olarak tarih ve `plain: true` (başlık biçimi, dondurma ve filtre yok). `''` artık boş metin hücresi yazar, `null` yazmaz. İndirme ortak: `downloadXlsx` (`src/lib/utils/xlsx-download.ts`).
 

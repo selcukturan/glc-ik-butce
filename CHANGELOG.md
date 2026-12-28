@@ -8,11 +8,15 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+### Fixed
+
+- **DataTable, local data:** if the sorted column contained `NaN` or an invalid `Date`, rows could stay in the wrong order; these values now go last in both directions, like empty ones. Test: datatable-local.
+
 ## [0.2.6] - 2026-12-28
 
 ### Added
 
-- **DataTable: local data** (`dt.createLocalList(() => rows, { sort })`): the table also works with the page's own array, without a server query. Sorting happens in the browser; when rows are added, deleted or edited, the scroll position and the active record stay in place. New demo page: Data Table → Demos → Local Data (the menu entry comes with a clean install: `1757107394_initial_acl.js`). **Upgrade:** the entry is not added to an existing database; if you want the demo in the menu, add it under Settings → Permissions → Resources (key `data_table.demos.local`, address `/app/data-table/demos/local`) and allow access for Everyone. Doc: `d01_datatable`. Test: datatable-local.
+- **DataTable: local data** (`dt.createLocalList(() => rows, { sort })`): the table also works with the page's own array, without a server query. Sorting happens in the browser; when rows are added, deleted or edited, the scroll position and the active record stay in place. New demo page: Data Table → Demos → Local Data (the menu entry comes with a clean install: `1757107394_initial_acl.js`). **Upgrade:** the entry is not added to an existing database; if you want the demo in the menu, add it under Settings → Permissions → Resources (parent `data_table.demos`, key `data_table.demos.local`, address `/app/data-table/demos/local`) and allow access for Everyone. The end-to-end tests expect this entry too. Doc: `d01_datatable`. Test: datatable-local.
 - **Excel reader** (`src/lib/utils/xlsx-read.ts`; `readXlsx`, `readTable`): reads an `.xlsx` file in the browser and turns it into rows by header; no dependency. Error messages are in the selected language. Doc: `d01_datatable`. Test: xlsx.
 - **Excel writer** (`writeXlsx`): formulas, cells marked red / yellow, dates as ISO text and `plain: true` (no header style, frozen row or filter). `''` now writes an empty text cell, `null` writes none. Shared download: `downloadXlsx` (`src/lib/utils/xlsx-download.ts`).
 
