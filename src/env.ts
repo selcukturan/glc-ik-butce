@@ -70,5 +70,11 @@ export const variables = defineEnvVars({
 		description:
 			'Oturum çerezinin adı. Aynı makinede (localhost) birden çok uygulama çalışıyorsa her birine farklı ad verin: çerezler portu ayırt etmez, uygulamalar birbirinin oturumunu ezer.',
 		schema: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]+$/, 'SESSION_COOKIE yalnızca harf, rakam, _ ve - içerebilir.')), 'slc_sess')
-	}
+	},
+	// GLC İK Bütçe
+	PGHOST: { description: 'PostgreSQL sunucusu', schema: v.pipe(v.string('PGHOST gereklidir.'), v.minLength(1)) },
+	PGPORT: { description: 'PostgreSQL portu', schema: v.pipe(v.string('PGPORT gereklidir.'), v.transform(Number), v.integer(), v.minValue(1), v.maxValue(65535)) },
+	PGDATABASE: { description: 'Veritabanı adı', schema: v.pipe(v.string('PGDATABASE gereklidir.'), v.minLength(1)) },
+	PGUSER: { description: 'Veritabanı kullanıcısı', schema: v.pipe(v.string('PGUSER gereklidir.'), v.minLength(1)) },
+	PGPASSWORD: { description: 'Veritabanı şifresi (canlıda sunucudan verilir, depoya yazılmaz)', schema: v.optional(v.string(), '') }
 });

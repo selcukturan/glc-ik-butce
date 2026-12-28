@@ -1,6 +1,6 @@
 export const tr = {
 	hello_world: 'Merhaba Dünya',
-	app_name: 'SLC Web Uygulamaları',
+	app_name: 'GLC İK Bütçe',
 	login: 'Giriş Yap',
 	logout: 'Çıkış Yap',
 	change_theme: 'Temayı Değiştir',

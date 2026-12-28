@@ -1,6 +1,6 @@
 {
-	"name": "SLC Web Applications",
-	"short_name": "SLC Web Apps",
+	"name": "GLC İK Bütçe",
+	"short_name": "GLC İK Bütçe",
 	"display": "standalone",
 	"start_url": "/",
 	"theme_color": "#000000",

@@ -2,7 +2,7 @@ import type { BaseTranslationKeys } from './tr';
 
 export const en = {
 	hello_world: 'Hello World',
-	app_name: 'SLC Web Applications',
+	app_name: 'GLC İK Bütçe',
 	login: 'Login',
 	logout: 'Logout',
 	change_theme: 'Change Theme',

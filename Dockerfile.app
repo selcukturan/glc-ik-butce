@@ -13,8 +13,12 @@ WORKDIR /app
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
-EXPOSE 5554
+# PostgreSQL geçişleri: her açılışta uygulanır, başarısızsa uygulama başlamaz
+COPY --from=builder /app/scripts/migrate.mjs ./scripts/migrate.mjs
+COPY --from=builder /app/drizzle ./drizzle
+EXPOSE 5756
 ENV NODE_ENV=production
 # root yerine imajdaki kısıtlı kullanıcı (dosyalar root'a ait, yalnızca okunur; uygulama diske yazmaz)
 USER node
-CMD ["node", "build/index.js"]
+# exec: kapatma sinyali (SIGTERM) node'a ulaşsın
+CMD ["sh", "-c", "node scripts/migrate.mjs && exec node build/index.js"]

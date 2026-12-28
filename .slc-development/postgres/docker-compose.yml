@@ -1,0 +1,23 @@
+# Geliştirme PostgreSQL'i: npm run pg (--env-file ./.env.development)
+name: postgres_glc
+services:
+  s_postgres:
+    image: postgres:18.7
+    container_name: c_postgres_glc
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PGDATABASE}
+      POSTGRES_USER: ${PGUSER}
+      POSTGRES_PASSWORD: ${PGPASSWORD}
+      POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale-provider=icu --icu-locale=tr-TR'
+    volumes:
+      - pg_data:/var/lib/postgresql
+    ports:
+      - 127.0.0.1:${PGPORT}:5432
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  pg_data:
