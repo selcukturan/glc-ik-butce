@@ -6,15 +6,15 @@ import { NO_SESSION } from './helpers/session';
 test.describe('oturum yok', () => {
 	test.use({ storageState: NO_SESSION });
 
-	test('tanıtım sayfası açılır; "Demoyu dene" girişe, girişteki "Ana sayfaya dön" geri götürür', async ({ page }) => {
+	test('tanıtım sayfası açılır; "Giriş sayfasına git" girişe, girişteki "Ana sayfaya dön" geri götürür', async ({ page }) => {
 		await page.goto('/');
 		await expect(page).toHaveURL(/\/$/);
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bir sonraki web uygulamanız için sağlam bir başlangıç');
-		await expect(page.getByRole('region', { name: 'Neler hazır geliyor?' }).getByRole('listitem')).toHaveCount(6);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personel bütçenizi kuruşu kuruşuna hesaplayın');
+		await expect(page.getByRole('region', { name: 'Neler yapar?' }).getByRole('listitem')).toHaveCount(6);
 
 		await page
 			.getByRole('main')
-			.getByRole('link', { name: /Demoyu dene/ })
+			.getByRole('link', { name: /Giriş sayfasına git/ })
 			.first()
 			.click();
 		await expect(page).toHaveURL(/\/login$/);
@@ -27,7 +27,7 @@ test.describe('oturum yok', () => {
 
 test('oturum açıkken tanıtım sayfası "Uygulamaya git" gösterir', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.getByRole('link', { name: /Demoyu dene/ })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: /Giriş sayfasına git/ })).toHaveCount(0);
 	await page
 		.getByRole('main')
 		.getByRole('link', { name: /Uygulamaya git/ })
@@ -45,7 +45,7 @@ test.describe('paylaşım önizlemesi (Open Graph, X kartı) ve robots.txt', () 
 	test('tanıtım sayfasında tek description, mutlak adresli og etiketleri; görsel seçili dilde ve erişilebilir', async ({ request, baseURL }) => {
 		const html = await (await request.get('/', { headers: { Cookie: 'slc_lang=en' } })).text();
 		expect(html.match(/<meta name="description"/g)).toHaveLength(1);
-		expect(meta(html, 'property', 'og:title')).toContain('SvelteKit + PocketBase starter');
+		expect(meta(html, 'property', 'og:title')).toContain('Personnel budgeting application');
 		expect(meta(html, 'property', 'og:url')).toBe(`${baseURL}/`);
 		expect(meta(html, 'name', 'twitter:card')).toBe('summary_large_image');
 		const image = meta(html, 'property', 'og:image')!;
@@ -57,7 +57,7 @@ test.describe('paylaşım önizlemesi (Open Graph, X kartı) ve robots.txt', () 
 		const tr = await (await request.get('/', { headers: { Cookie: 'slc_lang=tr' } })).text();
 		expect(meta(tr, 'property', 'og:image')).toBe(`${baseURL}/images/og/og-tr.png`);
 		expect(meta(tr, 'property', 'og:locale')).toBe('tr_TR');
-		expect(meta(tr, 'property', 'og:title')).toContain('başlangıç altyapısı');
+		expect(meta(tr, 'property', 'og:title')).toContain('Personel bütçesi uygulaması');
 	});
 
 	test('robots.txt: tanıtım sayfası açık; uygulama, giriş ve çıkış kapalı', async ({ request }) => {

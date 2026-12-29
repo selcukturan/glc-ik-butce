@@ -185,9 +185,9 @@ test('çıkıştan sonra geri ve ileri: tanıtım sayfası oturumsuz çizilir (n
 
 	await page.goBack(); // /app/settings → girişe
 	await expect(page).toHaveURL(/\/login$/);
-	await page.goBack(); // tanıtım sayfası önbellekten değil sunucudan: "Uygulamaya git" yerine "Demoyu dene"
+	await page.goBack(); // tanıtım sayfası önbellekten değil sunucudan: "Uygulamaya git" yerine "Giriş sayfasına git"
 	await expect(page).toHaveURL(/\/$/);
-	await expect(page.getByRole('link', { name: 'Demoyu dene' }).first()).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Giriş sayfasına git' }).first()).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Uygulamaya git' })).toHaveCount(0);
 
 	await page.goForward(); // uygulama sayfasının kaydı: yine giriş

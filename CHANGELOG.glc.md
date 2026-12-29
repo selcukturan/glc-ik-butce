@@ -10,6 +10,7 @@ Uygulamanın kendi notları. Altyapının notları: [CHANGELOG.tr.md](CHANGELOG.
 - **Bütün giriş ekranları:** tanımlar, kodlar, yasal tutarlar, personel ve kadro, bütçe dışı kişiler, ücret kuralları, enflasyon, yinelenen ve ek ödemeler, fazla mesai, prim, yemek ve sigortalar. Her birinde şablon, yükleme ve dışa aktarma.
 - **Bordro icmali:** şablonla ya da şirketin kendi dosyasıyla; ayın bordrosu yeniden hesaplanıp farklar gösterilir.
 - **Dağılım önizlemesi** ve son yüklemeyi geri alma.
+- Uygulamaya özel ana sayfa metinleri, logo, favicon ve paylaşım görselleri.
 - **Dönem, senaryo, versiyon** ve iki adımlı onay; geri gönderme gerekçesiyle.
 - **Raporlar:** aylık özet, 5 yıllık plan, kişi bazlı, versiyon karşılaştırma ve aktarım dosyası.
 - **Veri kapsamı:** kullanıcı yalnızca verilen şirket ve maliyet merkezlerini görür; kimse kendi kapsamını değiştiremez.

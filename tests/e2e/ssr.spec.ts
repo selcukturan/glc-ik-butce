@@ -5,7 +5,7 @@ import { NO_SESSION, setPreference } from './helpers/session';
 // sayfada sunucuda <html>'e yazılır (hooks.server.ts): ssr kapalı sayfanın kabuğu da tercih edilen dil ve temayla gelir.
 test.use({ storageState: NO_SESSION });
 
-const SITE = { path: '/', turkish: 'Bir sonraki web uygulamanız için sağlam bir başlangıç', english: 'A solid starting point for your next web application' };
+const SITE = { path: '/', turkish: 'Personel bütçenizi kuruşu kuruşuna hesaplayın', english: 'Calculate your personnel budget to the last kuruş' };
 const LOGIN = { path: '/login', turkish: 'Merhaba, Hoş Geldiniz', english: 'Hello, Welcome' };
 const PAGES = [SITE, LOGIN];
 

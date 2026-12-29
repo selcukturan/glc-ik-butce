@@ -161,7 +161,7 @@ test('karşılama panosu: kartlar izne göre; kart sayfaya götürür; "Sayfa ar
 	await page.goto('/app');
 	const features = page.getByRole('region', { name: 'Öne çıkanlar' });
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('DemoName');
-	await expect(features.getByRole('link')).toHaveCount(6);
+	await expect(features.getByRole('link')).toHaveCount(1); // bütçe kartları demo kullanıcıya kapalı
 
 	await page
 		.getByRole('main')
@@ -170,16 +170,15 @@ test('karşılama panosu: kartlar izne göre; kart sayfaya götürür; "Sayfa ar
 	await expect(page.getByRole('combobox')).toBeFocused();
 	await page.keyboard.press('Escape');
 
-	await features.getByRole('link', { name: /Veri tablosu/ }).click();
-	await expect(page).toHaveURL(/\/app\/data-table\/demos\/basic/);
+	await features.getByRole('link', { name: /Yetkiler/ }).click();
+	await expect(page).toHaveURL(/\/app\/settings\/acl\/permissions/);
 
 	await withAccess(page, (access) => {
 		delete access['settings.acl.permissions'];
-		delete access['data_table.crud.simple'];
 	});
 	await page.goto('/app');
-	await expect(features.getByRole('link')).toHaveCount(4);
-	await expect(features.getByRole('link', { name: /Yetkiler/ })).toHaveCount(0);
+	await expect(features.getByText('Henüz erişebildiğiniz bir bölüm yok')).toBeVisible();
+	await expect(features.getByRole('link')).toHaveCount(0);
 });
 
 test('bölüm girişi: başlık ve sekme menüden; bölümdeki sayfalar izne göre kart olarak listelenir', async ({ page }) => {

@@ -85,7 +85,7 @@ test('varsayılan tema, tarayıcıda tercih yokken uygulanır', async ({ page, b
 	}
 });
 
-const TITLE_TR = 'Bir sonraki web uygulamanız için sağlam bir başlangıç'; // ana sayfa (/) başlığı
+const TITLE_TR = 'Personel bütçenizi kuruşu kuruşuna hesaplayın'; // ana sayfa (/) başlığı
 
 const pickLanguage = (label: string) => async (page: Page) => {
 	await page.getByRole('combobox', { name: 'Varsayılan dil' }).click();

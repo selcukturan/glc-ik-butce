@@ -3,7 +3,7 @@ import { setPreference } from './helpers/session';
 
 // Sayfa başlığındaki Belge ve Kod bağlantıları (app/docs.ts): belge seçili dilin klasörüne ve o dildeki başlığa,
 // kod sayfanın klasörüne gider. Tabloda olmayan sayfada (loglar) bağlantı yok; belgesi olmayan sayfada yalnızca Kod.
-const GH = 'https://github.com/selcukturan/sveltekitpocketbase.slc.tr';
+const GH = 'https://github.com/selcukturan/glc-ik-butce';
 
 test('belge bağlantısı dil tercihine göre değişir', async ({ page }) => {
 	await page.goto('/app/developments/components/colors');
