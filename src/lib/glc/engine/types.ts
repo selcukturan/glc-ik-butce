@@ -172,6 +172,8 @@ export interface Warning {
 
 export interface PersonResult {
 	personId: number;
+	/** Son hesaplanan ayın sonunda yıl içinde biriken vergi matrahı */
+	taxBase: number;
 	months: PersonMonth[];
 	lines: Line[];
 	warnings: Warning[];

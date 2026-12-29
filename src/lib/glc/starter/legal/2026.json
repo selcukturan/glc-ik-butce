@@ -1,0 +1,293 @@
+{
+	"year": 2026,
+	"sheets": {
+		"amounts": [
+			{
+				"key": "Brüt asgari ücret",
+				"value": 33030,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "SGK aylık tavanı",
+				"value": 297270,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "Yemek SGK istisnası (nakit)",
+				"value": 158,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-04-16",
+				"source": "kolayik.com/blog/7577-sayili-kanun-ile-yemek-istisnasinda-ne-degisti"
+			},
+			{
+				"key": "Yemek SGK istisnası (nakit)",
+				"value": 300,
+				"validFrom": "2026-04-17",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/7577-sayili-kanun-ile-yemek-istisnasinda-ne-degisti"
+			},
+			{
+				"key": "Yemek gelir ve damga vergisi istisnası (nakit)",
+				"value": 300,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "Kıdem tazminatı tavanı (hizmet yılı başına)",
+				"value": 64948.77,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-06-30",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "Kıdem tazminatı tavanı (hizmet yılı başına)",
+				"value": 73729.87,
+				"validFrom": "2026-07-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "Çocuk yardımı gelir vergisi istisnası, 0-6 yaş",
+				"value": 787.76,
+				"validFrom": "2026-07-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "Çocuk yardımı gelir vergisi istisnası, 6 yaş üstü",
+				"value": 393.88,
+				"validFrom": "2026-07-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "Aylık çalışma saati (fazla mesai böleni)",
+				"value": 225,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Genel tatilde sayılan en az saat",
+				"value": 7.5,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Yıllık fazla mesai sınırı",
+				"value": 270,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			}
+		],
+		"rates": [
+			{
+				"key": "Damga vergisi",
+				"value": 0.00759,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"key": "Özel sağlık SGK istisnası (brüt asgari ücrete göre)",
+				"value": 0.3,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Sigorta primi vergi indirimi (aylık ücrete göre)",
+				"value": 0.15,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Kreş gelir vergisi istisnası (brüt asgari ücrete göre)",
+				"value": 0.5,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Çocuk yardımı SGK istisnası (brüt asgari ücrete göre)",
+				"value": 0.02,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			}
+		],
+		"sgk": [
+			{
+				"workTypeId": "Tam zamanlı",
+				"employee": 0.14,
+				"employeeUnemployment": 0.01,
+				"employer": 0.2175,
+				"employerUnemployment": 0.02,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"workTypeId": "Kısmi zamanlı",
+				"employee": 0.14,
+				"employeeUnemployment": 0.01,
+				"employer": 0.2175,
+				"employerUnemployment": 0.02,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"workTypeId": "Emekli",
+				"employee": 0.075,
+				"employeeUnemployment": 0,
+				"employer": 0.2475,
+				"employerUnemployment": 0,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "alomaliye.com/2026/07/29/sgk-primleri-rehberi-2026"
+			}
+		],
+		"brackets": [
+			{
+				"upTo": 190000,
+				"rate": 0.15,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"upTo": 400000,
+				"rate": 0.2,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"upTo": 1500000,
+				"rate": 0.27,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"upTo": 5300000,
+				"rate": 0.35,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			},
+			{
+				"upTo": null,
+				"rate": 0.4,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "kolayik.com/blog/2026-bordro-parametreleri"
+			}
+		],
+		"overtime": [
+			{
+				"key": "Fazla süreli",
+				"value": 1.25,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Hafta içi",
+				"value": 1.5,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Hafta tatili",
+				"value": 1.5,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			},
+			{
+				"key": "Genel tatil",
+				"value": 2,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "Onaylı plan"
+			}
+		],
+		"incentives": [
+			{
+				"kind": "Hazine teşviki, imalat dışı",
+				"open": true,
+				"value": 2,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "alomaliye.com/2026/07/29/sgk-primleri-rehberi-2026"
+			},
+			{
+				"kind": "Hazine teşviki, imalat",
+				"open": true,
+				"value": 5,
+				"validFrom": "2026-01-01",
+				"validTo": "2027-12-31",
+				"source": "Onaylı plan"
+			},
+			{
+				"kind": "Asgari ücret desteği",
+				"open": false,
+				"value": 42.33,
+				"validFrom": "2026-01-01",
+				"validTo": "2026-12-31",
+				"source": "alomaliye.com/2026/07/29/sgk-primleri-rehberi-2026"
+			},
+			{
+				"kind": "Engelli çalışan teşviki",
+				"open": false,
+				"value": 1,
+				"validFrom": "2026-01-01",
+				"validTo": null,
+				"source": "alomaliye.com/2026/07/29/sgk-primleri-rehberi-2026"
+			},
+			{
+				"kind": "Ar-Ge SGK teşviki",
+				"open": false,
+				"value": 0.5,
+				"validFrom": "2026-01-01",
+				"validTo": "2028-12-31",
+				"source": "alomaliye.com/2026/07/29/sgk-primleri-rehberi-2026"
+			},
+			{
+				"kind": "Ar-Ge damga vergisi teşviki",
+				"open": false,
+				"value": 1,
+				"validFrom": "2026-01-01",
+				"validTo": "2028-12-31",
+				"source": "Onaylı plan"
+			},
+			{
+				"kind": "Ar-Ge gelir vergisi teşviki",
+				"open": false,
+				"value": 0.8,
+				"validFrom": "2026-01-01",
+				"validTo": "2028-12-31",
+				"source": "Onaylı plan"
+			},
+			{
+				"kind": "İlave istihdam desteği",
+				"open": false,
+				"value": null,
+				"validFrom": "2026-01-01",
+				"validTo": "2028-12-31",
+				"source": "Onaylı plan"
+			}
+		]
+	}
+}

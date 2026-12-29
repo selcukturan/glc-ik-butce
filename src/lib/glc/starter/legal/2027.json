@@ -1,0 +1,31 @@
+{
+	"year": 2027,
+	"sheets": {
+		"amounts": [
+			{
+				"key": "Brüt asgari ücret",
+				"value": 42966,
+				"validFrom": "2027-01-01",
+				"validTo": "2027-12-31",
+				"source": "alomaliye.com/2026/12/22/asgari-ucretin-isverene-maliyeti-2027"
+			},
+			{
+				"key": "SGK aylık tavanı",
+				"value": 386694,
+				"validFrom": "2027-01-01",
+				"validTo": "2027-12-31",
+				"source": "alomaliye.com/2026/12/22/asgari-ucretin-isverene-maliyeti-2027"
+			}
+		],
+		"incentives": [
+			{
+				"kind": "Asgari ücret desteği",
+				"open": false,
+				"value": 75.67,
+				"validFrom": "2027-01-01",
+				"validTo": "2027-12-31",
+				"source": "Onaylı plan"
+			}
+		]
+	}
+}

@@ -1,0 +1,3479 @@
+{
+	"id": "d47b0423-f37f-47f2-b6d4-60c4c0448184",
+	"prevId": "b31082b7-e022-4132-9b0d-f1ceec3264be",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.absence_payments": {
+			"name": "absence_payments",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "absence_payments_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"payment_type_id": {
+					"name": "payment_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"net": {
+					"name": "net",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"amount": {
+					"name": "amount",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"absence_payments_version_id_versions_id_fk": {
+					"name": "absence_payments_version_id_versions_id_fk",
+					"tableFrom": "absence_payments",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"absence_payments_person_id_persons_id_fk": {
+					"name": "absence_payments_person_id_persons_id_fk",
+					"tableFrom": "absence_payments",
+					"tableTo": "persons",
+					"columnsFrom": ["person_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"absence_payments_payment_type_id_payment_types_id_fk": {
+					"name": "absence_payments_payment_type_id_payment_types_id_fk",
+					"tableFrom": "absence_payments",
+					"tableTo": "payment_types",
+					"columnsFrom": ["payment_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"absence_payments_unique": {
+					"name": "absence_payments_unique",
+					"nullsNotDistinct": false,
+					"columns": ["person_id", "payment_type_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.absences": {
+			"name": "absences",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "absences_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"reason": {
+					"name": "reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"start_date": {
+					"name": "start_date",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"return_date": {
+					"name": "return_date",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"net": {
+					"name": "net",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"wage": {
+					"name": "wage",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"absences_version_id_versions_id_fk": {
+					"name": "absences_version_id_versions_id_fk",
+					"tableFrom": "absences",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"absences_person_id_persons_id_fk": {
+					"name": "absences_person_id_persons_id_fk",
+					"tableFrom": "absences",
+					"tableTo": "persons",
+					"columnsFrom": ["person_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"absences_unique": {
+					"name": "absences_unique",
+					"nullsNotDistinct": false,
+					"columns": ["person_id", "start_date"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.account_codes": {
+			"name": "account_codes",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "account_codes_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"code": {
+					"name": "code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"account_codes_code_unique": {
+					"name": "account_codes_code_unique",
+					"nullsNotDistinct": false,
+					"columns": ["code"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.account_mappings": {
+			"name": "account_mappings",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "account_mappings_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"item": {
+					"name": "item",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cost_center_id": {
+					"name": "cost_center_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"class_id": {
+					"name": "class_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"account_code_id": {
+					"name": "account_code_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"budget_code_id": {
+					"name": "budget_code_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"account_mappings_cost_center_id_cost_centers_id_fk": {
+					"name": "account_mappings_cost_center_id_cost_centers_id_fk",
+					"tableFrom": "account_mappings",
+					"tableTo": "cost_centers",
+					"columnsFrom": ["cost_center_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"account_mappings_class_id_personnel_classes_id_fk": {
+					"name": "account_mappings_class_id_personnel_classes_id_fk",
+					"tableFrom": "account_mappings",
+					"tableTo": "personnel_classes",
+					"columnsFrom": ["class_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"account_mappings_account_code_id_account_codes_id_fk": {
+					"name": "account_mappings_account_code_id_account_codes_id_fk",
+					"tableFrom": "account_mappings",
+					"tableTo": "account_codes",
+					"columnsFrom": ["account_code_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"account_mappings_budget_code_id_budget_codes_id_fk": {
+					"name": "account_mappings_budget_code_id_budget_codes_id_fk",
+					"tableFrom": "account_mappings",
+					"tableTo": "budget_codes",
+					"columnsFrom": ["budget_code_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"account_mappings_unique": {
+					"name": "account_mappings_unique",
+					"nullsNotDistinct": true,
+					"columns": ["item", "cost_center_id", "class_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.audit_log": {
+			"name": "audit_log",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "bigint",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "audit_log_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "9223372036854775807",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"table_name": {
+					"name": "table_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"record_id": {
+					"name": "record_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"action": {
+					"name": "action",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"before": {
+					"name": "before",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"after": {
+					"name": "after",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"audit_log_record_idx": {
+					"name": "audit_log_record_idx",
+					"columns": [
+						{
+							"expression": "table_name",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "record_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"audit_log_action_check": {
+					"name": "audit_log_action_check",
+					"value": "\"audit_log\".\"action\" in ('create', 'update', 'delete', 'download')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.budget_codes": {
+			"name": "budget_codes",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "budget_codes_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"code": {
+					"name": "code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"budget_codes_code_unique": {
+					"name": "budget_codes_code_unique",
+					"nullsNotDistinct": false,
+					"columns": ["code"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.budget_periods": {
+			"name": "budget_periods",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "budget_periods_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"last_payroll_month": {
+					"name": "last_payroll_month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"first_month": {
+					"name": "first_month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"last_month": {
+					"name": "last_month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"budget_periods_name_unique": {
+					"name": "budget_periods_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {
+				"budget_periods_months_check": {
+					"name": "budget_periods_months_check",
+					"value": "\"budget_periods\".\"first_month\" <= \"budget_periods\".\"last_month\" and \"budget_periods\".\"last_payroll_month\" < \"budget_periods\".\"first_month\""
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.calc_runs": {
+			"name": "calc_runs",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "calc_runs_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"status": {
+					"name": "status",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"progress": {
+					"name": "progress",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"total": {
+					"name": "total",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"line_count": {
+					"name": "line_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"error": {
+					"name": "error",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"warnings": {
+					"name": "warnings",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'[]'::jsonb"
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"started_at": {
+					"name": "started_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"finished_at": {
+					"name": "finished_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"calc_runs_running_unique": {
+					"name": "calc_runs_running_unique",
+					"columns": [
+						{
+							"expression": "version_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"where": "\"calc_runs\".\"status\" = 'running'",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"calc_runs_version_id_versions_id_fk": {
+					"name": "calc_runs_version_id_versions_id_fk",
+					"tableFrom": "calc_runs",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.companies": {
+			"name": "companies",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"code": {
+					"name": "code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"manufacturing": {
+					"name": "manufacturing",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"treasury_incentive": {
+					"name": "treasury_incentive",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": true
+				},
+				"active": {
+					"name": "active",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": true
+				},
+				"created_by": {
+					"name": "created_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"companies_code_unique": {
+					"name": "companies_code_unique",
+					"nullsNotDistinct": false,
+					"columns": ["code"]
+				},
+				"companies_name_unique": {
+					"name": "companies_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.contract_types": {
+			"name": "contract_types",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "contract_types_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"contract_types_name_unique": {
+					"name": "contract_types_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.cost_centers": {
+			"name": "cost_centers",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "cost_centers_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"company_id": {
+					"name": "company_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"code": {
+					"name": "code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"cost_centers_company_id_companies_id_fk": {
+					"name": "cost_centers_company_id_companies_id_fk",
+					"tableFrom": "cost_centers",
+					"tableTo": "companies",
+					"columnsFrom": ["company_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"cost_centers_code_unique": {
+					"name": "cost_centers_code_unique",
+					"nullsNotDistinct": false,
+					"columns": ["company_id", "code"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.entries": {
+			"name": "entries",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "entries_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"payment_type_id": {
+					"name": "payment_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"company_id": {
+					"name": "company_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"organization_id": {
+					"name": "organization_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"cost_center_id": {
+					"name": "cost_center_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"class_id": {
+					"name": "class_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"job_id": {
+					"name": "job_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"job_type_id": {
+					"name": "job_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"exclude_job_types": {
+					"name": "exclude_job_types",
+					"type": "integer[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'"
+				},
+				"exclude_jobs": {
+					"name": "exclude_jobs",
+					"type": "integer[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'"
+				},
+				"exclude_persons": {
+					"name": "exclude_persons",
+					"type": "integer[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'"
+				},
+				"include_persons": {
+					"name": "include_persons",
+					"type": "integer[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'"
+				},
+				"method": {
+					"name": "method",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'person'"
+				},
+				"net": {
+					"name": "net",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"start_month": {
+					"name": "start_month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"amount": {
+					"name": "amount",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"family_amount": {
+					"name": "family_amount",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"daily": {
+					"name": "daily",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"months": {
+					"name": "months",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'::jsonb"
+				},
+				"annual_year": {
+					"name": "annual_year",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"annual_amount": {
+					"name": "annual_amount",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"people": {
+					"name": "people",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"overtime_type": {
+					"name": "overtime_type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"hours_total": {
+					"name": "hours_total",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"weighted": {
+					"name": "weighted",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"pending": {
+					"name": "pending",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'manual'"
+				},
+				"estimated": {
+					"name": "estimated",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"batch": {
+					"name": "batch",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"entries_version_idx": {
+					"name": "entries_version_idx",
+					"columns": [
+						{
+							"expression": "version_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "kind",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"entries_person_idx": {
+					"name": "entries_person_idx",
+					"columns": [
+						{
+							"expression": "person_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"entries_version_id_versions_id_fk": {
+					"name": "entries_version_id_versions_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"entries_payment_type_id_payment_types_id_fk": {
+					"name": "entries_payment_type_id_payment_types_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "payment_types",
+					"columnsFrom": ["payment_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"entries_person_id_persons_id_fk": {
+					"name": "entries_person_id_persons_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "persons",
+					"columnsFrom": ["person_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"entries_company_id_companies_id_fk": {
+					"name": "entries_company_id_companies_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "companies",
+					"columnsFrom": ["company_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"entries_organization_id_organizations_id_fk": {
+					"name": "entries_organization_id_organizations_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "organizations",
+					"columnsFrom": ["organization_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"entries_cost_center_id_cost_centers_id_fk": {
+					"name": "entries_cost_center_id_cost_centers_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "cost_centers",
+					"columnsFrom": ["cost_center_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"entries_class_id_personnel_classes_id_fk": {
+					"name": "entries_class_id_personnel_classes_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "personnel_classes",
+					"columnsFrom": ["class_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"entries_job_id_jobs_id_fk": {
+					"name": "entries_job_id_jobs_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "jobs",
+					"columnsFrom": ["job_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"entries_job_type_id_job_types_id_fk": {
+					"name": "entries_job_type_id_job_types_id_fk",
+					"tableFrom": "entries",
+					"tableTo": "job_types",
+					"columnsFrom": ["job_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.glc_settings": {
+			"name": "glc_settings",
+			"schema": "",
+			"columns": {
+				"key": {
+					"name": "key",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"value": {
+					"name": "value",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.incentives": {
+			"name": "incentives",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "incentives_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"company_id": {
+					"name": "company_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"open": {
+					"name": "open",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"value": {
+					"name": "value",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"valid_from": {
+					"name": "valid_from",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"valid_to": {
+					"name": "valid_to",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"incentives_company_id_companies_id_fk": {
+					"name": "incentives_company_id_companies_id_fk",
+					"tableFrom": "incentives",
+					"tableTo": "companies",
+					"columnsFrom": ["company_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"incentives_unique": {
+					"name": "incentives_unique",
+					"nullsNotDistinct": true,
+					"columns": ["kind", "company_id", "valid_from"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.inflation_rates": {
+			"name": "inflation_rates",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "inflation_rates_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"budget_code_id": {
+					"name": "budget_code_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rates": {
+					"name": "rates",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"inflation_rates_version_id_versions_id_fk": {
+					"name": "inflation_rates_version_id_versions_id_fk",
+					"tableFrom": "inflation_rates",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"inflation_rates_budget_code_id_budget_codes_id_fk": {
+					"name": "inflation_rates_budget_code_id_budget_codes_id_fk",
+					"tableFrom": "inflation_rates",
+					"tableTo": "budget_codes",
+					"columnsFrom": ["budget_code_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"inflation_rates_unique": {
+					"name": "inflation_rates_unique",
+					"nullsNotDistinct": false,
+					"columns": ["version_id", "budget_code_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.job_types": {
+			"name": "job_types",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "job_types_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"job_types_name_unique": {
+					"name": "job_types_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.jobs": {
+			"name": "jobs",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "jobs_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"job_type_id": {
+					"name": "job_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"jobs_job_type_id_job_types_id_fk": {
+					"name": "jobs_job_type_id_job_types_id_fk",
+					"tableFrom": "jobs",
+					"tableTo": "job_types",
+					"columnsFrom": ["job_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"jobs_name_unique": {
+					"name": "jobs_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.legal_estimates": {
+			"name": "legal_estimates",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "legal_estimates_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"year": {
+					"name": "year",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rate": {
+					"name": "rate",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"legal_estimates_version_id_versions_id_fk": {
+					"name": "legal_estimates_version_id_versions_id_fk",
+					"tableFrom": "legal_estimates",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"legal_estimates_unique": {
+					"name": "legal_estimates_unique",
+					"nullsNotDistinct": false,
+					"columns": ["version_id", "year"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.legal_values": {
+			"name": "legal_values",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "legal_values_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"key": {
+					"name": "key",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"value": {
+					"name": "value",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"valid_from": {
+					"name": "valid_from",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"valid_to": {
+					"name": "valid_to",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"legal_values_unique": {
+					"name": "legal_values_unique",
+					"nullsNotDistinct": false,
+					"columns": ["key", "valid_from"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.organizations": {
+			"name": "organizations",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "organizations_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"company_id": {
+					"name": "company_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"organizations_company_id_companies_id_fk": {
+					"name": "organizations_company_id_companies_id_fk",
+					"tableFrom": "organizations",
+					"tableTo": "companies",
+					"columnsFrom": ["company_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"organizations_name_unique": {
+					"name": "organizations_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["company_id", "name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.overtime_weights": {
+			"name": "overtime_weights",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "overtime_weights_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"job_id": {
+					"name": "job_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"value": {
+					"name": "value",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"overtime_weights_version_id_versions_id_fk": {
+					"name": "overtime_weights_version_id_versions_id_fk",
+					"tableFrom": "overtime_weights",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"overtime_weights_job_id_jobs_id_fk": {
+					"name": "overtime_weights_job_id_jobs_id_fk",
+					"tableFrom": "overtime_weights",
+					"tableTo": "jobs",
+					"columnsFrom": ["job_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"overtime_weights_person_id_persons_id_fk": {
+					"name": "overtime_weights_person_id_persons_id_fk",
+					"tableFrom": "overtime_weights",
+					"tableTo": "persons",
+					"columnsFrom": ["person_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"overtime_weights_unique": {
+					"name": "overtime_weights_unique",
+					"nullsNotDistinct": true,
+					"columns": ["version_id", "job_id", "person_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.payment_types": {
+			"name": "payment_types",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "payment_types_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"group": {
+					"name": "group",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sgk": {
+					"name": "sgk",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"tax": {
+					"name": "tax",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"stamp": {
+					"name": "stamp",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"prorated": {
+					"name": "prorated",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"carries": {
+					"name": "carries",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"closed_job_types": {
+					"name": "closed_job_types",
+					"type": "integer[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"payment_types_name_unique": {
+					"name": "payment_types_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.payroll_columns": {
+			"name": "payroll_columns",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "payroll_columns_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"header": {
+					"name": "header",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"target": {
+					"name": "target",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"payroll_columns_header_unique": {
+					"name": "payroll_columns_header_unique",
+					"nullsNotDistinct": false,
+					"columns": ["header"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.person_incentives": {
+			"name": "person_incentives",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "person_incentives_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"until": {
+					"name": "until",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"rd_time": {
+					"name": "rd_time",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"education": {
+					"name": "education",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"person_incentives_version_id_versions_id_fk": {
+					"name": "person_incentives_version_id_versions_id_fk",
+					"tableFrom": "person_incentives",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"person_incentives_person_id_persons_id_fk": {
+					"name": "person_incentives_person_id_persons_id_fk",
+					"tableFrom": "person_incentives",
+					"tableTo": "persons",
+					"columnsFrom": ["person_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"person_incentives_unique": {
+					"name": "person_incentives_unique",
+					"nullsNotDistinct": false,
+					"columns": ["person_id", "kind"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.personnel_classes": {
+			"name": "personnel_classes",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "personnel_classes_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"personnel_classes_name_unique": {
+					"name": "personnel_classes_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.persons": {
+			"name": "persons",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "persons_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"company_id": {
+					"name": "company_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"code": {
+					"name": "code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hire_date": {
+					"name": "hire_date",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"exit_date": {
+					"name": "exit_date",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"exit_reason": {
+					"name": "exit_reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"organization_id": {
+					"name": "organization_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cost_center1_id": {
+					"name": "cost_center1_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rate1": {
+					"name": "rate1",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 1000000
+				},
+				"cost_center2_id": {
+					"name": "cost_center2_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"rate2": {
+					"name": "rate2",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"cost_center3_id": {
+					"name": "cost_center3_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"rate3": {
+					"name": "rate3",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"job_id": {
+					"name": "job_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"job_type_id": {
+					"name": "job_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"class_id": {
+					"name": "class_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"work_type_id": {
+					"name": "work_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"contract_type_id": {
+					"name": "contract_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"weekly_hours": {
+					"name": "weekly_hours",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 4500
+				},
+				"part_ratio": {
+					"name": "part_ratio",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 1000000
+				},
+				"tax_base": {
+					"name": "tax_base",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"carry1": {
+					"name": "carry1",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"carry2": {
+					"name": "carry2",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"payroll": {
+					"name": "payroll",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"persons_version_id_versions_id_fk": {
+					"name": "persons_version_id_versions_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"persons_company_id_companies_id_fk": {
+					"name": "persons_company_id_companies_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "companies",
+					"columnsFrom": ["company_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_organization_id_organizations_id_fk": {
+					"name": "persons_organization_id_organizations_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "organizations",
+					"columnsFrom": ["organization_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_cost_center1_id_cost_centers_id_fk": {
+					"name": "persons_cost_center1_id_cost_centers_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "cost_centers",
+					"columnsFrom": ["cost_center1_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_cost_center2_id_cost_centers_id_fk": {
+					"name": "persons_cost_center2_id_cost_centers_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "cost_centers",
+					"columnsFrom": ["cost_center2_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_cost_center3_id_cost_centers_id_fk": {
+					"name": "persons_cost_center3_id_cost_centers_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "cost_centers",
+					"columnsFrom": ["cost_center3_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_job_id_jobs_id_fk": {
+					"name": "persons_job_id_jobs_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "jobs",
+					"columnsFrom": ["job_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_job_type_id_job_types_id_fk": {
+					"name": "persons_job_type_id_job_types_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "job_types",
+					"columnsFrom": ["job_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_class_id_personnel_classes_id_fk": {
+					"name": "persons_class_id_personnel_classes_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "personnel_classes",
+					"columnsFrom": ["class_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_work_type_id_work_types_id_fk": {
+					"name": "persons_work_type_id_work_types_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "work_types",
+					"columnsFrom": ["work_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				},
+				"persons_contract_type_id_contract_types_id_fk": {
+					"name": "persons_contract_type_id_contract_types_id_fk",
+					"tableFrom": "persons",
+					"tableTo": "contract_types",
+					"columnsFrom": ["contract_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"persons_code_unique": {
+					"name": "persons_code_unique",
+					"nullsNotDistinct": false,
+					"columns": ["version_id", "company_id", "code"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.raises": {
+			"name": "raises",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "raises_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"month": {
+					"name": "month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"job_id": {
+					"name": "job_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"recurring": {
+					"name": "recurring",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"extra": {
+					"name": "extra",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"raises_version_id_versions_id_fk": {
+					"name": "raises_version_id_versions_id_fk",
+					"tableFrom": "raises",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"raises_job_id_jobs_id_fk": {
+					"name": "raises_job_id_jobs_id_fk",
+					"tableFrom": "raises",
+					"tableTo": "jobs",
+					"columnsFrom": ["job_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"raises_unique": {
+					"name": "raises_unique",
+					"nullsNotDistinct": true,
+					"columns": ["version_id", "month", "job_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.result_heads": {
+			"name": "result_heads",
+			"schema": "",
+			"columns": {
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"month": {
+					"name": "month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cost_center_id": {
+					"name": "cost_center_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"work_type_id": {
+					"name": "work_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"contract_type_id": {
+					"name": "contract_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"people": {
+					"name": "people",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"result_heads_idx": {
+					"name": "result_heads_idx",
+					"columns": [
+						{
+							"expression": "version_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "month",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"result_heads_version_id_versions_id_fk": {
+					"name": "result_heads_version_id_versions_id_fk",
+					"tableFrom": "result_heads",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.result_items": {
+			"name": "result_items",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "result_items_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"item": {
+					"name": "item",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"account_code": {
+					"name": "account_code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"account_name": {
+					"name": "account_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"budget_code": {
+					"name": "budget_code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"budget_name": {
+					"name": "budget_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"result_items_version_id_versions_id_fk": {
+					"name": "result_items_version_id_versions_id_fk",
+					"tableFrom": "result_items",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.result_lines": {
+			"name": "result_lines",
+			"schema": "",
+			"columns": {
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"month": {
+					"name": "month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cost_center_id": {
+					"name": "cost_center_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"item_id": {
+					"name": "item_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rule_id": {
+					"name": "rule_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"amount": {
+					"name": "amount",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"result_lines_person_idx": {
+					"name": "result_lines_person_idx",
+					"columns": [
+						{
+							"expression": "version_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "person_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "month",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"result_lines_version_id_versions_id_fk": {
+					"name": "result_lines_version_id_versions_id_fk",
+					"tableFrom": "result_lines",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.result_months": {
+			"name": "result_months",
+			"schema": "",
+			"columns": {
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"month": {
+					"name": "month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"days": {
+					"name": "days",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sgk_base": {
+					"name": "sgk_base",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"carry_new": {
+					"name": "carry_new",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"carry_used": {
+					"name": "carry_used",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cost": {
+					"name": "cost",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"result_months_version_id_versions_id_fk": {
+					"name": "result_months_version_id_versions_id_fk",
+					"tableFrom": "result_months",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"result_months_version_id_person_id_month_pk": {
+					"name": "result_months_version_id_person_id_month_pk",
+					"columns": ["version_id", "person_id", "month"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.result_rules": {
+			"name": "result_rules",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "result_rules_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rule": {
+					"name": "rule",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"result_rules_version_id_versions_id_fk": {
+					"name": "result_rules_version_id_versions_id_fk",
+					"tableFrom": "result_rules",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.result_summary": {
+			"name": "result_summary",
+			"schema": "",
+			"columns": {
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"month": {
+					"name": "month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cost_center_id": {
+					"name": "cost_center_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"item_id": {
+					"name": "item_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"amount": {
+					"name": "amount",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"people": {
+					"name": "people",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"result_summary_version_id_versions_id_fk": {
+					"name": "result_summary_version_id_versions_id_fk",
+					"tableFrom": "result_summary",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"result_summary_version_id_month_cost_center_id_item_id_pk": {
+					"name": "result_summary_version_id_month_cost_center_id_item_id_pk",
+					"columns": ["version_id", "month", "cost_center_id", "item_id"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.scenarios": {
+			"name": "scenarios",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "scenarios_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"period_id": {
+					"name": "period_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"scenarios_period_id_budget_periods_id_fk": {
+					"name": "scenarios_period_id_budget_periods_id_fk",
+					"tableFrom": "scenarios",
+					"tableTo": "budget_periods",
+					"columnsFrom": ["period_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"scenarios_name_unique": {
+					"name": "scenarios_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["period_id", "name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.sgk_rates": {
+			"name": "sgk_rates",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "sgk_rates_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"work_type_id": {
+					"name": "work_type_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"employee": {
+					"name": "employee",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"employee_unemployment": {
+					"name": "employee_unemployment",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"employer": {
+					"name": "employer",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"employer_unemployment": {
+					"name": "employer_unemployment",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"valid_from": {
+					"name": "valid_from",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"valid_to": {
+					"name": "valid_to",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"sgk_rates_work_type_id_work_types_id_fk": {
+					"name": "sgk_rates_work_type_id_work_types_id_fk",
+					"tableFrom": "sgk_rates",
+					"tableTo": "work_types",
+					"columnsFrom": ["work_type_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"sgk_rates_unique": {
+					"name": "sgk_rates_unique",
+					"nullsNotDistinct": false,
+					"columns": ["work_type_id", "valid_from"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.tax_brackets": {
+			"name": "tax_brackets",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "tax_brackets_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"up_to": {
+					"name": "up_to",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"rate": {
+					"name": "rate",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"valid_from": {
+					"name": "valid_from",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"valid_to": {
+					"name": "valid_to",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"tax_brackets_unique": {
+					"name": "tax_brackets_unique",
+					"nullsNotDistinct": true,
+					"columns": ["valid_from", "up_to"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.user_scopes": {
+			"name": "user_scopes",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "user_scopes_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"company_id": {
+					"name": "company_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"cost_center_id": {
+					"name": "cost_center_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"user_scopes_company_id_companies_id_fk": {
+					"name": "user_scopes_company_id_companies_id_fk",
+					"tableFrom": "user_scopes",
+					"tableTo": "companies",
+					"columnsFrom": ["company_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"user_scopes_cost_center_id_cost_centers_id_fk": {
+					"name": "user_scopes_cost_center_id_cost_centers_id_fk",
+					"tableFrom": "user_scopes",
+					"tableTo": "cost_centers",
+					"columnsFrom": ["cost_center_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"user_scopes_unique": {
+					"name": "user_scopes_unique",
+					"nullsNotDistinct": true,
+					"columns": ["user_id", "company_id", "cost_center_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.user_versions": {
+			"name": "user_versions",
+			"schema": "",
+			"columns": {
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"user_versions_version_id_versions_id_fk": {
+					"name": "user_versions_version_id_versions_id_fk",
+					"tableFrom": "user_versions",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.versions": {
+			"name": "versions",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "versions_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"scenario_id": {
+					"name": "scenario_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"no": {
+					"name": "no",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"note": {
+					"name": "note",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"status": {
+					"name": "status",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'draft'"
+				},
+				"stale": {
+					"name": "stale",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": true
+				},
+				"limit_yearly_overtime": {
+					"name": "limit_yearly_overtime",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"prepared_by": {
+					"name": "prepared_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"prepared_at": {
+					"name": "prepared_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"published_by": {
+					"name": "published_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"published_at": {
+					"name": "published_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"reject_reason": {
+					"name": "reject_reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"anonymized_at": {
+					"name": "anonymized_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_by": {
+					"name": "created_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"versions_scenario_id_scenarios_id_fk": {
+					"name": "versions_scenario_id_scenarios_id_fk",
+					"tableFrom": "versions",
+					"tableTo": "scenarios",
+					"columnsFrom": ["scenario_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"versions_no_unique": {
+					"name": "versions_no_unique",
+					"nullsNotDistinct": false,
+					"columns": ["scenario_id", "no"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.work_types": {
+			"name": "work_types",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "work_types_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"bulk_overtime": {
+					"name": "bulk_overtime",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"work_types_name_unique": {
+					"name": "work_types_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.workdays": {
+			"name": "workdays",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "workdays_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"version_id": {
+					"name": "version_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"month": {
+					"name": "month",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"days": {
+					"name": "days",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"note": {
+					"name": "note",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"workdays_version_id_versions_id_fk": {
+					"name": "workdays_version_id_versions_id_fk",
+					"tableFrom": "workdays",
+					"tableTo": "versions",
+					"columnsFrom": ["version_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"workdays_unique": {
+					"name": "workdays_unique",
+					"nullsNotDistinct": false,
+					"columns": ["version_id", "month"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {},
+	"schemas": {},
+	"sequences": {},
+	"roles": {},
+	"policies": {},
+	"views": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}

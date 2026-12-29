@@ -1,4 +1,4 @@
-import { raise, splitEqual, split } from './money.js';
+import { equalPart, raise, splitEqual, split } from './money.js';
 import { yearOf, type YM } from './month.js';
 import type { EngineEntry, EnginePaymentType, EnginePerson, Raise, Scope } from './types.js';
 
@@ -39,6 +39,15 @@ export function ratesFor(raises: Raise[], jobId: number, group: 'recurring' | 'e
 }
 
 export const applyRates = (amount: number, rates: [YM, number][]) => rates.reduce((a, [, r]) => raise(a, r), amount);
+
+/** Dağıtımda bir kişinin payı: toplam, kaç kişiye bölündüğü ve kişinin sırası */
+export interface Share {
+	total: number;
+	count: number;
+	at: number;
+}
+/** Zam toplam tutara eklenir, sonra bölünür: önce bölünürse kuruş yuvarlamaları toplamı kaydırır */
+export const shareAmount = (s: Share, rates: [YM, number][]) => equalPart(applyRates(s.total, rates), s.count, s.at);
 
 /** Girişin o aydaki toplam ya da kişi başı tutarı, zamsız */
 export function amountIn(e: EngineEntry, m: YM): number {

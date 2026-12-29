@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 // PostgreSQL'de PocketBase'in koleksiyon kuralları gibi ikinci bir koruma yoktur: requirePermission unutulursa veri açılır.
 // Bütçe ekranlarındaki her remote fonksiyonun ilk satırı `await requirePermission(kaynak, 'işlem')` olmalı.
-const ROOT = 'src/routes/(app)/app/butce';
+const ROOTS = ['src/routes/(app)/app/butce', 'src/lib/glc'];
 const REMOTE = new Set(['query', 'query.batch', 'query.live', 'form', 'command', 'prerender']);
 
 /** Koruması olmayan dışa açık fonksiyonların adları */
@@ -26,7 +26,9 @@ function unguarded(source: string): { total: number; names: string[] } {
 	return { total, names };
 }
 
-const files = readdirSync(ROOT, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.remote.ts'));
+const files = ROOTS.flatMap((root) => readdirSync(root, { recursive: true, encoding: 'utf8' }).map((path) => join(root, path))).filter((path) =>
+	path.endsWith('.remote.ts')
+);
 
 describe('bütçe remote fonksiyonları', () => {
 	it('denetim korumasız fonksiyonu yakalar', () => {
@@ -37,7 +39,7 @@ describe('bütçe remote fonksiyonları', () => {
 	});
 
 	it.each(files)('%s: hepsi requirePermission ile başlar', (path) => {
-		const { total, names } = unguarded(readFileSync(join(ROOT, path), 'utf8'));
+		const { total, names } = unguarded(readFileSync(path, 'utf8'));
 		expect(total).toBeGreaterThan(0);
 		expect(names).toEqual([]);
 	});

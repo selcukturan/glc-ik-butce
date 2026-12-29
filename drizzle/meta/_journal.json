@@ -15,6 +15,13 @@
 			"when": 1798501120241,
 			"tag": "0001_companies_fields_audit_log",
 			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "7",
+			"when": 1798502929579,
+			"tag": "0002_budget_tables",
+			"breakpoints": true
 		}
 	]
 }

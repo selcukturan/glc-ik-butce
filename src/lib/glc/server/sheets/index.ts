@@ -1,0 +1,41 @@
+import {
+	CLASS_STORE,
+	CODES_STORE,
+	COMPANY_STORE,
+	CONTRACT_TYPE_STORE,
+	COST_CENTER_STORE,
+	JOB_STORE,
+	JOB_TYPE_STORE,
+	LEGAL_STORE,
+	ORGANIZATION_STORE,
+	PAYMENT_TYPE_STORE,
+	WORK_TYPE_STORE
+} from './definitions.js';
+import { ABSENCE_STORE, BONUS_STORE, EXTRA_STORE, INFLATION_STORE, MEAL_STORE, OVERTIME_STORE, PERSON_STORE, RAISE_STORE, RECURRING_STORE } from './inputs.js';
+import type { ScreenStore } from './store.js';
+
+/** Yetki kaynağı → ekranın sunucu tarafı (karşılığı: sheets/definitions.ts, SCREENS) */
+export const STORES: Record<string, ScreenStore> = Object.fromEntries(
+	[
+		COMPANY_STORE,
+		ORGANIZATION_STORE,
+		COST_CENTER_STORE,
+		JOB_TYPE_STORE,
+		JOB_STORE,
+		CLASS_STORE,
+		WORK_TYPE_STORE,
+		CONTRACT_TYPE_STORE,
+		PAYMENT_TYPE_STORE,
+		CODES_STORE,
+		LEGAL_STORE,
+		PERSON_STORE,
+		ABSENCE_STORE,
+		RAISE_STORE,
+		INFLATION_STORE,
+		RECURRING_STORE,
+		MEAL_STORE,
+		OVERTIME_STORE,
+		BONUS_STORE,
+		EXTRA_STORE
+	].map((s) => [s.def.resource, s])
+);

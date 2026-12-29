@@ -1,6 +1,6 @@
-import { amountIn, applyRates, limitHours, matches, ratesFor, splitHours } from './allocate.js';
+import { amountIn, applyRates, limitHours, matches, ratesFor, shareAmount, splitHours, type Share } from './allocate.js';
 import type { Legal, OvertimeType } from './legal.js';
-import { mulDiv, PPM, raise, rate, split, splitEqual } from './money.js';
+import { mulDiv, PPM, raise, rate, split } from './money.js';
 import { addMonths, dateToYm, monthDiff, monthOf, monthRange, paidDays, yearOf, type YM } from './month.js';
 import {
 	addTotals,
@@ -107,25 +107,20 @@ export function prepareBudget(input: BudgetInput) {
 	});
 
 	// Dağıtımla girilen yinelenen ödemenin o ay düşen payı: giriş → kişi → tutar
-	const shares: Map<number, Map<number, number>>[] = months.map((m, k) => {
+	const shares: Map<number, Map<number, Share>>[] = months.map((m, k) => {
 		const groups = new Map<EngineEntry, number[]>();
 		for (const { index } of active[k])
 			for (const typeId of recurring[index].keys()) {
 				const e = winner(index, typeId, m);
 				if (e?.method === 'distribute') push(groups, e, index);
 			}
-		return new Map(
-			[...groups].map(([e, list]) => {
-				const parts = splitEqual(e.amount, list.length);
-				return [e.id, new Map(list.map((i, n) => [i, parts[n]]))];
-			})
-		);
+		return new Map([...groups].map(([e, list]) => [e.id, new Map(list.map((i, at) => [i, { total: e.amount, count: list.length, at }]))]));
 	});
 
 	if (input.entries.some((e) => e.daily)) for (const m of months) if (!workdays[m]) warnings.push({ code: 'no_workdays', month: m });
 
 	// Ek ödemeler, kişisi belli olmayanlar ve fazla mesai saatleri
-	const extra: Map<number, { entry: EngineEntry; amount: number }[]>[] = months.map(() => new Map());
+	const extra: Map<number, { entry: EngineEntry; amount: number; share?: Share }[]>[] = months.map(() => new Map());
 	const hours = new Map<number, Partial<Record<OvertimeType, number[]>>>();
 	const addHours = (i: number, type: OvertimeType, k: number, value: number) => {
 		let byType = hours.get(i);
@@ -161,8 +156,8 @@ export function prepareBudget(input: BudgetInput) {
 				}
 				return;
 			}
-			const parts = e.kind === 'unassigned' ? splitEqual(amount * e.people, list.length) : e.method === 'distribute' ? splitEqual(amount, list.length) : null;
-			list.forEach((a, n) => push(extra[k], a.index, { entry: e, amount: parts ? parts[n] : amount }));
+			const total = e.kind === 'unassigned' ? amount * e.people : e.method === 'distribute' ? amount : null;
+			list.forEach((a, at) => push(extra[k], a.index, { entry: e, amount, share: total === null ? undefined : { total, count: list.length, at } }));
 		});
 	}
 
@@ -249,8 +244,8 @@ export function prepareBudget(input: BudgetInput) {
 			if (!e) continue;
 			const type = types.get(typeId)!;
 			const r = ratesFor(raises, p.jobId, 'recurring', m, e.raiseAfter);
-			const share = e.method === 'distribute';
-			let amount = applyRates(share ? (shares[k].get(e.id)?.get(i) ?? 0) : e.amount, r);
+			const share = e.method === 'distribute' ? (shares[k].get(e.id)?.get(i) ?? { total: 0, count: 1, at: 0 }) : undefined;
+			let amount = share ? shareAmount(share, r) : applyRates(e.amount, r);
 			if (e.daily) amount *= workdays[m] ?? 0;
 			if (type.kind === 'wage') wageMonthly = amount;
 			// Dağıtımda toplam değişmez, bu yüzden gün oranı uygulanmaz
@@ -258,11 +253,11 @@ export function prepareBudget(input: BudgetInput) {
 			if (amount > 0) pieces.push({ type, amount, net: e.net, rule: entryRule(e, r), unassigned: false });
 		}
 		if (!full)
-			for (const { entry: e, amount: raw } of extra[k].get(i) ?? []) {
+			for (const { entry: e, amount: raw, share } of extra[k].get(i) ?? []) {
 				const type = types.get(e.paymentTypeId)!;
 				const r = ratesFor(raises, p.jobId, 'extra', m, e.raiseAfter);
-				let amount = applyRates(raw, r);
-				if (type.prorated && e.method !== 'distribute' && e.kind !== 'unassigned') amount = mulDiv(amount, d, 30);
+				let amount = share ? shareAmount(share, r) : applyRates(raw, r);
+				if (type.prorated && !share) amount = mulDiv(amount, d, 30);
 				if (amount > 0) pieces.push({ type, amount, net: e.net, rule: entryRule(e, r), unassigned: e.kind === 'unassigned' });
 			}
 
@@ -448,7 +443,7 @@ export function prepareBudget(input: BudgetInput) {
 
 	function person(i: number): PersonResult {
 		const p = persons[i];
-		const out: PersonResult = { personId: p.id, months: [], lines: [], warnings: [...(overLimit.get(i) ?? [])] };
+		const out: PersonResult = { personId: p.id, taxBase: 0, months: [], lines: [], warnings: [...(overLimit.get(i) ?? [])] };
 		const state: State = { taxBase: p.taxBase, carry1: p.carry1, carry2: p.carry2, premium: 0 };
 		const before: State[] = [];
 		const base: Resolved[] = [];
@@ -516,6 +511,8 @@ export function prepareBudget(input: BudgetInput) {
 				else loose.set(key, l);
 			}
 		});
+
+		out.taxBase = state.taxBase;
 
 		// Sonraki yıllar: son ayda çalışan ve bütçe yılında ayrılmayan kişiler
 		const last = months.length - 1;

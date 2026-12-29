@@ -43,8 +43,10 @@ export function split(total: number, weights: number[]): number[] {
 }
 
 /** Eşit dağıtım: kuruş altı atılır, kalan son kişiye yazılır (100.000 ÷ 3 = 33.333,33 + 33.333,33 + 33.333,34) */
-export function splitEqual(total: number, count: number): number[] {
-	if (count <= 0) return [];
+export const splitEqual = (total: number, count: number): number[] => Array.from({ length: Math.max(0, count) }, (_, i) => equalPart(total, count, i));
+
+/** Eşit dağıtımda bir kişinin payı (sıra 0'dan başlar) */
+export function equalPart(total: number, count: number, at: number): number {
 	const share = Math.floor(total / count);
-	return Array.from({ length: count }, (_, i) => (i === count - 1 ? total - share * (count - 1) : share));
+	return at === count - 1 ? total - share * (count - 1) : share;
 }

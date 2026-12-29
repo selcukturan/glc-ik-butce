@@ -204,6 +204,21 @@ describe('onaylı senaryolar, dağıtım ve net ödemeler', () => {
 			expect(total(r.lines, { item: T.misc })).toBe(100_000);
 		}
 	});
+	it('dağıtılan tutara zam bölmeden önce eklenir: toplam kuruşu kuruşuna kalır', () => {
+		const persons = Array.from({ length: 7 }, (_, i) => person(i + 1));
+		const raises = [
+			{ month: 202601, jobId: null, recurring: 250_000, extra: 250_000 },
+			{ month: 202607, jobId: null, recurring: 100_000, extra: 100_000 }
+		];
+		const entries = [
+			...persons.map((p) => wage(p.id, 50_000)),
+			extra(T.misc, { 202609: 100_000 }, { method: 'distribute' }),
+			extra(T.leave, { 202609: 100_000 }, { kind: 'unassigned', people: 2 })
+		];
+		const r = run({ persons, entries, raises });
+		expect(total(r.lines, { item: T.misc, month: 202609 })).toBe(137_500);
+		expect(total(r.lines, { item: T.leave, month: 202609 })).toBe(275_000);
+	});
 	it('25. net prim', () => {
 		const net = (m: number) => [extra(T.misc, { [m]: 10_000 }, { net: true })];
 		expect(added(100_000, net(202601), 202601)).toBeCloseTo(17_030.12, 2);
