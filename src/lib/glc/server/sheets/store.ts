@@ -162,24 +162,25 @@ function toCells(store: Store, columns: Column[], record: DbRow, refs: Refs, ctx
 
 export interface ScreenData {
 	version: VersionInfo | null;
-	/** Ekran versiyona bağlı değilse ya da versiyon taslaksa true */
-	editable: boolean;
+	/** Sayfa anahtarı → versiyona bağlı mı? Bir ekranda ikisi birlikte olabilir (yasal tutarlar). */
+	versioned: Record<string, boolean>;
+	/** Sayfa anahtarı → ortak tanımsa ya da versiyon taslaksa true */
+	editable: Record<string, boolean>;
 	rows: Record<string, ListedRow[]>;
 	options: Partial<Record<RefName, Option[]>>;
 }
-
-const isVersioned = (screen: ScreenStore) => Object.values(screen.stores).some((s) => s.versioned);
 
 export async function loadScreen(screen: ScreenStore): Promise<ScreenData> {
 	try {
 		const ctx = await getContext();
 		const stores = Object.values(screen.stores);
 		const [refs, ...lists] = await Promise.all([loadRefs(ctx, stores.flatMap(refNames)), ...stores.map((s) => readRecords(s, ctx))]);
-		await Promise.all(stores.map((s, i) => s.enrich?.(lists[i], ctx)));
+		await Promise.all(stores.map((s, i) => (lists[i].length ? s.enrich?.(lists[i], ctx) : undefined)));
 		const { personNames: _, ...tables } = refs;
 		return {
 			version: ctx.version,
-			editable: !isVersioned(screen) || ctx.version?.status === 'draft',
+			versioned: Object.fromEntries(stores.map((s) => [s.def.key, s.versioned])),
+			editable: Object.fromEntries(stores.map((s) => [s.def.key, !s.versioned || ctx.version?.status === 'draft'])),
 			rows: Object.fromEntries(
 				stores.map((s, i) => {
 					const columns = columnsOf(s.def, ctx.version);
@@ -267,14 +268,21 @@ interface Checked {
 }
 
 /** Satırları okur, eşleştirir ve denetler; hiçbir şey yazmaz */
-async function checkRows(store: Store, ctx: Context, refs: Refs, rows: { line: number; id?: string | null; cells: Row }[], upload: boolean): Promise<Checked> {
+async function checkRows(
+	store: Store,
+	ctx: Context,
+	refs: Refs,
+	rows: { line: number; id?: string | null; cells: Row }[],
+	upload: boolean,
+	memo = new Map<string, unknown>()
+): Promise<Checked> {
 	const columns = columnsOf(store.def, ctx.version);
 	const existing = await readRecords(store, ctx);
 	await store.enrich?.(existing, ctx);
 	const byId = new Map(existing.map((r) => [String(r.id), r]));
 	const { keys } = store.def;
 	const byKey = new Map(keys ? existing.map((r) => [keyOf(keys, r), r]) : []);
-	const memo = new Map<string, unknown>([['records', existing]]);
+	memo.set('records', existing);
 	const out: Checked = { store, create: [], update: [], same: 0, errors: [] };
 	const seen = new Map<string, number>();
 	await store.before?.({ ctx, refs, memo, upload });
@@ -474,13 +482,15 @@ async function runUpload(screen: ScreenStore, args: UploadArgs, commit: boolean)
 	const result: UploadPreview = { sheets: [], errors: [], notices: [] };
 	const batch = `${new Date().toISOString().slice(0, 19)}`;
 	const added = new Map<RefName, Set<string>>();
+	// Sayfalar aynı önbelleği kullanır: iki sayfa aynı geçici sicili üretmesin
+	const memo = new Map<string, unknown>();
 
 	const checkedAll: Checked[] = [];
 	for (const store of stores) {
 		const refs = await loadRefs(ctx, refNames(store));
 		// Bu dosyada tanımlanan ama henüz kaydedilmeyen kodlar
 		for (const [name, labels] of added) for (const label of labels) if (refs[name] && refs[name]!.find(label) === undefined) refs[name]!.add(`new:${label}`, label);
-		const checked = await checkRows(store, ctx, refs, args.sheets[store.def.key], true);
+		const checked = await checkRows(store, ctx, refs, args.sheets[store.def.key], true, memo);
 		checkedAll.push(checked);
 		const provides = store.def.key as RefName;
 		const keyColumn = store.def.keys?.at(-1);

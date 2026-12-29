@@ -349,6 +349,56 @@ describe('onaylı senaryolar, teşvik ve sonraki yıllar', () => {
 	});
 });
 
+describe('yıl içinde biriken tutarlar', () => {
+	it('Ocak’ta çalışmayan kişinin sigorta primi indirimi de yeniden başlar', () => {
+		const costs = (healthFrom: number) => {
+			const r = run({
+				persons: [person(1, { away: [{ from: '2027-01-01', to: '2027-01-31' }] })],
+				firstMonth: 202609,
+				lastMonth: 202712,
+				entries: [
+					wage(1, 300_000, { startMonth: 202609 }),
+					entry({ paymentTypeId: T.health, scope: { personId: 1 }, amount: 4_000_000, net: true, startMonth: healthFrom })
+				]
+			});
+			return r.people[0].months.filter((m) => m.month > 202701).map((m) => m.cost);
+		};
+		// 2026’da ödenen prim, 2027’nin sınırını azaltmaz
+		expect(costs(202609)).toEqual(costs(202702));
+	});
+	describe('asgari ücret Temmuz’da artınca', () => {
+		const legal = (m: number) => ({ ...LEGAL_2026, minWage: m < 202607 ? 3_303_000 : 4_000_000 });
+		// Neti, brütün %15 işçi payı düşülmüş hâlidir: gelir ve damga vergisi yoktur
+		const entries = [wage(1, 28_075.5, { net: true }), wage(1, 34_000, { net: true, startMonth: 202607 })];
+		const gross = (r: ReturnType<typeof run>) => r.budget.months.map((month) => total(r.lines, { month, item: T.wage }));
+
+		it('asgari ücretliden yine vergi kesilmez', () => {
+			const r = run({ persons: [person(1)], legal, entries });
+			expect(gross(r)).toEqual([...Array(6).fill(33_030), ...Array(6).fill(40_000)]);
+		});
+		it('istisna, önceki ayların kendi asgari ücretleri üzerinden birikir', () => {
+			// Önceki altı ay 168.453; Temmuz 34.000: 21.547 × %15 + 12.453 × %20
+			const r = run({ persons: [person(1, { taxBase: 100_000_000 })], firstMonth: 202607, legal, entries: [wage(1, 200_000)] });
+			expect(r.budget.payslip(0)!.taxExemption).toBe(572_265);
+		});
+	});
+	it('aynı ayda iki teşvik satırı varsa bitiş tarihi de kullanılan satırınkidir', () => {
+		const row = { companyId: 'c1', kind: 'treasury' as const, value: 20_000, from: '2026-01-01' };
+		const r = run({
+			persons: [person(1)],
+			followingYears: 1,
+			incentives: [
+				{ ...row, to: '2026-12-31' },
+				{ ...row, to: null }
+			],
+			entries: [wage(1, 50_000)]
+		});
+		const treasury = (year: number) => total(r.lines, { year, item: itemId('i:treasury') });
+		expect(treasury(2026)).toBeLessThan(0);
+		expect(treasury(2027)).toBe(treasury(2026));
+	});
+});
+
 describe('tutarlılık', () => {
 	it('maliyet merkezi satırlarının toplamı kişinin maliyetine eşittir', () => {
 		const thirds = [333_300, 333_300, 333_400].map((rate, i) => ({ costCenterId: i + 1, rate }));

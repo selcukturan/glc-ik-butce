@@ -33,7 +33,8 @@
 	const total = $derived(result ? result.create + result.update : 0);
 	const ready = $derived(Boolean(result) && total > 0 && !result!.errors.length && !unmapped.length);
 
-	export const pick = () => picker?.click();
+	/** Önceki dosyanın işi sürüyorsa yenisi seçilmez, pencere yeniden açılır: önizleme her zaman kaydedilecek dosyanındır */
+	export const pick = () => (busy ? void dialog?.show() : picker?.click());
 
 	const run = async (work: () => Promise<PayrollPreview>) => {
 		busy = true;
@@ -64,7 +65,8 @@
 	};
 	const choose = async () => {
 		const picked = picker?.files?.[0];
-		if (!picked) return;
+		if (!picked || busy) return;
+		picker!.value = '';
 		name = picked.name;
 		result = undefined;
 		chosen = {};
@@ -77,7 +79,6 @@
 		unknown = Object.entries(result ? (result as PayrollPreview).mapping : {})
 			.filter(([, target]) => !target)
 			.map(([h]) => h);
-		picker!.value = '';
 	};
 	const map = async (header: string, target: string) => {
 		chosen[header] = target;
@@ -100,7 +101,7 @@
 		<details class="mt-2">
 			<summary class="text-warning-text cursor-pointer">{title} ({list.length})</summary>
 			<ul class="text-fg-muted mt-1 columns-2 pl-5">
-				{#each list.slice(0, SHOWN) as x (x)}<li>{x}</li>{/each}
+				{#each list.slice(0, SHOWN) as x, i (i)}<li>{x}</li>{/each}
 				{#if list.length > SHOWN}<li>{g('ve {count} kayıt daha', { count: list.length - SHOWN })}</li>{/if}
 			</ul>
 		</details>

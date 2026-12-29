@@ -549,8 +549,8 @@ export const EN: Record<string, string> = {
 	'Son hesaplama ayı Aralık olmalı.': 'The last calculation month must be December.',
 	Temel: 'Base',
 	'Kayıt bulunamadı.': 'Record not found.',
-	'Kişi girilmiş dönemin tarihleri değişmez. Yeni dönem açıp versiyonu oraya kopyalayın.':
-		'The dates of a period with people cannot change. Open a new period and copy the version there.',
+	'Kişi girilmiş ya da versiyonu kilitlenmiş dönemin tarihleri değişmez. Yeni dönem açıp versiyonu oraya kopyalayın.':
+		'The dates of a period with people or a locked version cannot change. Open a new period and copy the version there.',
 	'Senaryo bulunamadı.': 'Scenario not found.',
 	'Versiyonu yalnızca bütün verileri gören kullanıcı silebilir.': 'Only a user who sees all data can delete a version.',
 	'Kişilerden arındırılmış versiyon kopyalanamaz.': 'A version with personal data removed cannot be copied.',

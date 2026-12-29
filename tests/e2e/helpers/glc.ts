@@ -38,18 +38,20 @@ export async function pickFile(page: Page, screen: string, period: Period | null
 	await expect(page.getByTestId('upload-summary')).toBeVisible();
 }
 
-/** Tek kişilik bordro icmali dosyası: başlık → değer */
-export async function pickPayroll(page: Page, cells: Record<string, string | number>) {
-	await page.evaluate(async (cells) => {
+/** Bordro icmali dosyası: kişi başına başlık → değer; sütunlar ilk kişininkilerdir */
+export async function pickPayroll(page: Page, ...people: Record<string, string | number>[]) {
+	await page.evaluate(async (people) => {
 		const load = (path: string) => import(/* @vite-ignore */ path);
 		const { writeWorkbook } = await load('/src/lib/glc/sheets/workbook.ts');
-		const bytes = await writeWorkbook([{ name: 'Bordro icmali', columns: Object.keys(cells).map((header) => ({ header })), rows: [Object.values(cells)] }]);
+		const bytes = await writeWorkbook([
+			{ name: 'Bordro icmali', columns: Object.keys(people[0]).map((header) => ({ header })), rows: people.map((p) => Object.values(p)) }
+		]);
 		const data = new DataTransfer();
 		data.items.add(new File([bytes], 'icmal.xlsx'));
 		const input = document.querySelector<HTMLInputElement>('[data-testid="payroll-input"]')!;
 		input.files = data.files;
 		input.dispatchEvent(new Event('change', { bubbles: true }));
-	}, cells);
+	}, people);
 	await expect(page.getByTestId('payroll-summary')).toBeVisible();
 }
 

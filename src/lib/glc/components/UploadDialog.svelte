@@ -29,7 +29,8 @@
 	const SHOWN = 200;
 	const total = $derived(result?.sheets.reduce((a, s) => a + s.create + s.update, 0) ?? 0);
 
-	export const pick = () => picker?.click();
+	/** Önceki dosyanın işi sürüyorsa yenisi seçilmez, pencere yeniden açılır: önizleme her zaman kaydedilecek dosyanındır */
+	export const pick = () => (busy ? void dialog?.show() : picker?.click());
 
 	const sheetName = (key: string) => screen.sheets.find((s) => s.key === key)!.name;
 	const columnName = (sheet: string, key: string) =>
@@ -51,7 +52,8 @@
 	};
 	const choose = async () => {
 		const file = picker?.files?.[0];
-		if (!file) return;
+		if (!file || busy) return;
+		picker!.value = '';
 		name = file.name;
 		result = undefined;
 		ignored = [];
@@ -62,7 +64,6 @@
 			ignored = skipped;
 			return preview(sheets);
 		});
-		picker!.value = '';
 	};
 	const confirmUpload = async () => {
 		const done = await run(() => apply(sheets));

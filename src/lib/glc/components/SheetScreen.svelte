@@ -53,7 +53,8 @@
 	const sheet = $derived(def.sheets.find((s) => s.key === active)!);
 	const query = $derived(getScreen(screen));
 	const data = $derived(query.current);
-	const versioned = $derived(!screen.startsWith('butce.tanim.') && screen !== 'butce.yonetim.kod');
+	/** Açık sayfa versiyona mı bağlı? Aynı ekranda ortak sayfa da olabilir (yasal tutarlar). */
+	const versioned = $derived(data?.versioned[active] ?? false);
 	const period = $derived(data?.version ?? null);
 	const columns = $derived(columnsOf(sheet, period));
 	const rows = $derived(data?.rows[active] ?? []);
@@ -142,7 +143,7 @@
 	await getMyAccess();
 	const access = $derived(getMyAccess().current?.access ?? {});
 	const ready = $derived(Boolean(data) && (!versioned || Boolean(data?.version)));
-	const editable = $derived(ready && Boolean(data?.editable));
+	const editable = $derived(ready && Boolean(data?.editable[active]));
 	const allow = $derived({
 		create: editable && !sheet.fixed && can(access, screen, 'create'),
 		update: editable && can(access, screen, 'update'),

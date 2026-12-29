@@ -126,6 +126,7 @@ export interface BudgetInput {
 	lastMonth: YM;
 	/** Bütçe yılından sonra kaç yıl */
 	followingYears: number;
+	/** İlk hesaplama yılının Ocak ayından itibaren her ay için çağrılır */
 	legal: (m: YM) => Legal;
 	workdays: Record<number, number>;
 	persons: EnginePerson[];

@@ -1,11 +1,11 @@
 import { command, query } from '$app/server';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { requirePermission } from '#lib/server/acl.js';
 import { approvalList, blockersOf, prepareVersion, publishVersion, rejectVersion } from '../server/approval.js';
 import { lastRun, startCalculation } from '../server/calc.js';
 import { writeAudit } from '../server/audit.js';
-import { getContext, hasScope, lockDraft, personFilter, requireVersion, UserError, type Context } from '../server/context.js';
+import { entryFilter, getContext, getVersion, hasScope, lockDraft, personFilter, requireVersion, UserError, type Context } from '../server/context.js';
 import { db } from '../server/db/index.js';
 import { entries, paymentTypes, persons, resultSummary, versions } from '../server/db/schema.js';
 import { guard } from '../server/guard.js';
@@ -25,10 +25,14 @@ export const getCalculation = query(async () => {
 	return guard(async () => {
 		const ctx = await getContext();
 		if (!ctx.version) return null;
-		const { version } = ctx;
-		const run = await lastRun(version.id);
+		const inScope = hasScope(ctx.scope);
+		// Kapsamı olmayan yalnızca versiyonun adını görür
+		const run = inScope ? await lastRun(ctx.version.id) : null;
+		// Versiyon hesaptan sonra okunur: hesap arada biterse bitmiş hesabın yanında eski "güncel değil" bilgisi kalmasın
+		const version = await getVersion(ctx.version.id);
+		if (!version) return null;
 		const [blockers, people, visible, totals] = await Promise.all([
-			blockersOf(db, version),
+			inScope ? blockersOf(db, version) : [],
 			db.$count(persons, eq(persons.versionId, version.id)),
 			db
 				.select({ id: persons.id, code: persons.code, name: persons.name })
@@ -43,16 +47,16 @@ export const getCalculation = query(async () => {
 						.orderBy(sql`1`)
 				: []
 		]);
-		// Uyarıda yalnızca kapsamdaki kişiler görünür
+		// Uyarıda yalnızca kapsamdaki kişiler ve girişler görünür; silinmiş girişin uyarısını tam kapsam görür
 		const nameOf = new Map(visible.map((p) => [p.id, `${p.code} ${p.name}`]));
 		const entryRows = await db
 			.select({ id: entries.id, type: paymentTypes.name })
 			.from(entries)
 			.innerJoin(paymentTypes, eq(paymentTypes.id, entries.paymentTypeId))
-			.where(eq(entries.versionId, version.id));
+			.where(and(eq(entries.versionId, version.id), entryFilter(ctx.scope)));
 		const typeOf = new Map(entryRows.map((e) => [e.id, e.type]));
 		const warnings = ((run?.warnings ?? []) as { code: string; personId?: number; entryId?: number; month?: number; value?: number; year?: number; name?: string }[])
-			.filter((w) => w.personId === undefined || nameOf.has(w.personId))
+			.filter((w) => (w.personId === undefined || nameOf.has(w.personId)) && (w.entryId === undefined || ctx.scope.all || typeOf.has(w.entryId)))
 			.map(({ personId, entryId, ...w }) => ({
 				...w,
 				person: personId === undefined ? undefined : nameOf.get(personId),
@@ -60,9 +64,9 @@ export const getCalculation = query(async () => {
 			}));
 		return {
 			version,
-			hasScope: hasScope(ctx.scope),
+			hasScope: inScope,
 			fullScope: ctx.scope.all,
-			empty: people === 0,
+			empty: !inScope || people === 0,
 			// Kurumun kişi ve satır sayısını yalnızca bütün verileri gören bilir; diğerlerinde ilerleme yüzdedir
 			people: ctx.scope.all ? people : null,
 			blockers,

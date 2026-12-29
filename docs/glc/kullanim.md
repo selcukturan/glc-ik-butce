@@ -33,7 +33,7 @@ Gerçek bütçeye geçerken örnek versiyon Bütçe dönemi ekranından, örnek 
 
 ## Senaryo ve versiyon
 
-Bir dönemde birden çok senaryo (Temel, İyimser gibi), senaryoda birden çok versiyon olur. Bütçe dönemi ekranında seçtiğiniz versiyon bütün ekranlarda geçerlidir ve her ekranın üstünde yazar. Yeni versiyon, başka bir versiyonun bütün girdileriyle açılabilir.
+Bir dönemde birden çok senaryo (Temel, İyimser gibi), senaryoda birden çok versiyon olur. Bütçe dönemi ekranında seçtiğiniz versiyon bütün ekranlarda geçerlidir ve her ekranın üstünde yazar. Yeni versiyon, başka bir versiyonun bütün girdileriyle açılabilir. Dönemin tarihleri yalnızca bütün versiyonları taslakken ve hiçbirinde kişi yokken değişir.
 
 ## Dosyayla çalışma
 
@@ -49,7 +49,7 @@ Sayılar Excel'de sayı hücresi olmalıdır. Metin olarak yazılmışsa `1.234,
 
 ### Bordro icmali
 
-Şirketin kendi XLSX dosyası da yüklenebilir. İcmal kişileri de eklediği ve güncellediği için Personel ekranında ekleme ve güncelleme yetkisi de gerekir. Tanınmayan sütunlar bir kez eşlenir ve hatırlanır. Uygulama o ayı yeniden hesaplayıp farkları kişi bazında gösterir. Yinelenen ödemeler "kontrol bekliyor" olarak taşınır; onaylanmadan versiyon onaya gönderilemez.
+Şirketin kendi XLSX dosyası da yüklenebilir. İcmal kişileri de eklediği ve güncellediği için Personel ekranında ekleme ve güncelleme yetkisi de gerekir. Tanınmayan sütunlar bir kez eşlenir ve hatırlanır. Uygulama o ayı yeniden hesaplayıp farkları kişi bazında gösterir. Net ücretlide "Temel ücretin brütü" boşsa net tutar brüte çevrilerek karşılaştırılır. Yinelenen ödemeler "kontrol bekliyor" olarak taşınır; onaylanmadan versiyon onaya gönderilemez.
 
 ## Ödeme girişi
 
@@ -64,7 +64,8 @@ Aylık özet, 5 yıllık plan, kişi bazlı döküm ve versiyon karşılaştırm
 
 ## Bilinmesi gerekenler
 
-- Yeni yılın yasal tutarları açıklanınca **Yasal tutarlar** ekranına eklenir. Tutarı olmayan yılda son bilinen tutar kullanılır; "Tahmini artış" girilmişse o oranla artırılır ve uyarı verilir.
+- Yeni yılın yasal tutarları açıklanınca **Yasal tutarlar** ekranına eklenir. Tutarı olmayan yılda son bilinen tutar kullanılır; "Tahmini artış" girilmişse o oranla artırılır ve uyarı verilir. Tutar, oran, SGK, vergi dilimi ve teşvik sayfaları bütün versiyonlarda ortaktır ve versiyon seçmeden açılır; "Kişi teşvikleri" ile "Tahmini artış" seçili taslağa yazılır.
+- Asgari ücret yıl içinde değişirse vergi istisnası, her ayın kendi asgari ücreti üzerinden yıl başından biriktirilir. Bu yorumu mali müşavirinizle doğrulayın.
 - Biriken vergi matrahı bilinmiyorsa tahmin edilir ve uyarı verilir. Bordro icmali yüklemek en doğru yoldur.
 - Stajyerin SGK oranları boş gelir; kurum kendi oranlarını girmelidir.
 - Saklama süresi (varsayılan 10 yıl) dolan versiyonlar Veri kapsamı ekranında listelenir. **Kişilerden arındır**, kişi verisini kalıcı siler; şirket raporu ve aktarım kalır.

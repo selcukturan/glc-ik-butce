@@ -4,7 +4,7 @@ import { prepareBudget } from '../engine/budget.js';
 import { mulDiv } from '../engine/money.js';
 import { dateToYm, daysIn, monthOf, yearOf, type YM } from '../engine/month.js';
 import type { EngineEntry } from '../engine/types.js';
-import { COMPARED, IGNORE, payrollColumns, payrollScreen, type PayrollPreview, type PayrollType } from '../sheets/payroll.js';
+import { COMPARED, IGNORE, paidAmount, payrollColumns, payrollScreen, type PayrollPreview, type PayrollType } from '../sheets/payroll.js';
 import { fold, type Column, type Option, type RefName, type Row, type ScreenDef } from '../sheets/types.js';
 import { chunk, writeAudit, type Change, type Transaction } from './audit.js';
 import { entryFilter, getContext, lockDraft, personFilter, requireVersion, UserError, type Context, type VersionInfo } from './context.js';
@@ -171,6 +171,7 @@ async function plan(ctx: Context, version: VersionInfo, args: PayrollUpload): Pr
 
 		const payroll: Record<string, number> = {};
 		for (const [k, x] of Object.entries(values)) if (!PERSON_KEYS.has(k) && typeof x === 'number') payroll[k] = x;
+		if (values.net === true) payroll.wageIsNet = 1;
 		for (const k of EXPECTED) if (payroll[k] === undefined) blanks.set(k, (blanks.get(k) ?? 0) + 1);
 		const { expectedDays = 0, paidDays = 0 } = payroll;
 		if (paidDays > expectedDays) {
@@ -247,7 +248,7 @@ export async function applyPayroll(args: PayrollUpload): Promise<PayrollPreview>
 	const versionId = version.id;
 	await db.transaction(async (tx) => {
 		await lockDraft(tx, versionId);
-		await clearPayroll(tx, ctx, versionId);
+		await clearPayroll(tx, ctx, versionId, new Set(update.map((u) => u.existing.id)));
 		const done: { id: number; after: After }[] = [];
 		const people: Change[] = [];
 		for (const part of chunk(create, 1_000)) {
@@ -275,15 +276,9 @@ export async function applyPayroll(args: PayrollUpload): Promise<PayrollPreview>
 		for (const part of chunk(rows, 1_000)) for (const after of await tx.insert(entries).values(part).returning()) saved.push({ after });
 		await writeAudit(tx, entries, saved, ctx.userId);
 		const gone = done.flatMap((d) => (d.after.absence ? [{ versionId, personId: d.id, ...d.after.absence }] : []));
-		if (gone.length) {
-			const added = await tx.insert(absences).values(gone).returning();
-			await writeAudit(
-				tx,
-				absences,
-				added.map((after) => ({ after })),
-				ctx.userId
-			);
-		}
+		const away: Change[] = [];
+		for (const part of chunk(gone, 1_000)) for (const after of await tx.insert(absences).values(part).returning()) away.push({ after });
+		await writeAudit(tx, absences, away, ctx.userId);
 		// Seçilen eşlemeler sonraki yüklemede hazır gelir
 		for (const [header, target] of Object.entries(args.mapping)) {
 			if (!target) continue;
@@ -292,13 +287,16 @@ export async function applyPayroll(args: PayrollUpload): Promise<PayrollPreview>
 				.values({ header: fold(header), target })
 				.onConflictDoUpdate({ target: savedColumns.header, set: { target } });
 		}
-		await settleCarry(tx, version);
+		await settleCarry(tx, ctx, version);
 	});
 	return preview;
 }
 
-/** Önceki icmalin tutarları ve ondan gelen ödemeler; kişiler kalır */
-async function clearPayroll(tx: Transaction, ctx: Context, versionId: number): Promise<void> {
+/**
+ * Önceki icmalin tutarları ve ondan gelen ödemeler; kişiler kalır.
+ * @param rewritten yeni icmalin yeniden yazacağı kişiler: değişiklikleri o yazımda kaydedilir
+ */
+async function clearPayroll(tx: Transaction, ctx: Context, versionId: number, rewritten = new Set<number>()): Promise<void> {
 	const old = await tx
 		.delete(entries)
 		.where(and(eq(entries.versionId, versionId), eq(entries.source, 'payroll'), entryFilter(ctx.scope)))
@@ -309,10 +307,15 @@ async function clearPayroll(tx: Transaction, ctx: Context, versionId: number): P
 		old.map((before) => ({ before })),
 		ctx.userId
 	);
-	await tx
-		.update(persons)
-		.set({ payroll: null, taxBase: null, carry1: 0, carry2: 0 })
-		.where(and(eq(persons.versionId, versionId), isNotNull(persons.payroll), personFilter(ctx.scope)));
+	const filled = and(eq(persons.versionId, versionId), isNotNull(persons.payroll), personFilter(ctx.scope));
+	const before = new Map((await tx.select().from(persons).where(filled)).map((p) => [p.id, p]));
+	const cleared = await tx.update(persons).set({ payroll: null, taxBase: null, carry1: 0, carry2: 0 }).where(filled).returning();
+	await writeAudit(
+		tx,
+		persons,
+		cleared.filter((p) => !rewritten.has(p.id)).map((after) => ({ before: before.get(after.id), after })),
+		ctx.userId
+	);
 }
 
 export async function removePayroll(versionId: number): Promise<void> {
@@ -327,14 +330,20 @@ export async function removePayroll(versionId: number): Promise<void> {
  * Önceki aydan gelip bu ay kullanılmayan devir, bir sonraki ayda son kez kullanılabilir. İcmalde yalnızca toplamı bulunduğu
  * için ne kadarının kullanıldığını ayın yeniden hesabı söyler.
  */
-async function settleCarry(tx: Transaction, version: VersionInfo): Promise<void> {
+async function settleCarry(tx: Transaction, ctx: Context, version: VersionInfo): Promise<void> {
 	const people = await tx
 		.select()
 		.from(persons)
-		.where(and(eq(persons.versionId, version.id), isNotNull(persons.payroll)));
+		.where(and(eq(persons.versionId, version.id), isNotNull(persons.payroll), personFilter(ctx.scope)));
 	if (!people.some((p) => p.payroll!.carryIn)) return;
-	for (const c of await recalculate(tx, version, people))
-		if (c.unusedCarry > 0) await tx.update(persons).set({ carry2: c.unusedCarry }).where(eq(persons.id, c.personId));
+	const before = new Map(people.map((p) => [p.id, p]));
+	const changes: Change[] = [];
+	for (const c of await recalculate(tx, version, people)) {
+		if (c.unusedCarry <= 0) continue;
+		const [after] = await tx.update(persons).set({ carry2: c.unusedCarry }).where(eq(persons.id, c.personId)).returning();
+		changes.push({ before: before.get(c.personId), after });
+	}
+	await writeAudit(tx, persons, changes, ctx.userId);
 }
 
 export interface PayrollCheck {
@@ -374,10 +383,9 @@ async function recalculate(reader: Transaction | typeof db, version: VersionInfo
 	const paid: EngineEntry[] = list.flatMap((p) => {
 		const x = payrollOf.get(p.id)!;
 		return input.types.flatMap((t) => {
-			// Net ücretlide icmaldeki brüt karşılık kullanılır
-			const amount = (t === wage ? x.wageGross : undefined) ?? x[`paid:${t.id}`] ?? 0;
+			const { amount, net } = paidAmount(x, t);
 			if (amount <= 0) return [];
-			return [{ ...EMPTY_ENTRY, id: ++id, paymentTypeId: t.id, scope: { personId: p.id }, startMonth: month, amount }];
+			return [{ ...EMPTY_ENTRY, id: ++id, paymentTypeId: t.id, scope: { personId: p.id }, startMonth: month, amount, net }];
 		});
 	});
 	const budget = prepareBudget({

@@ -217,7 +217,8 @@ async function writeHires(tx: Transaction, { create, update }: { create: Parsed[
 	}
 	const current = await wagesOf(
 		versionId,
-		update.map((u) => u.existing.id as number)
+		update.map((u) => u.existing.id as number),
+		tx
 	);
 	for (const { values, existing } of update) {
 		const { people: _, net, wage: amount, ...person } = values;
@@ -242,9 +243,13 @@ async function writeHires(tx: Transaction, { create, update }: { create: Parsed[
 }
 
 /** Kişiye girilmiş en son temel ücret */
-export async function wagesOf(versionId: number, ids: number[]): Promise<Map<number, { net: boolean; amount: number; entryId: number }>> {
+export async function wagesOf(
+	versionId: number,
+	ids: number[],
+	reader: Transaction | typeof db = db
+): Promise<Map<number, { net: boolean; amount: number; entryId: number }>> {
 	if (ids.length === 0) return new Map();
-	const rows = await db
+	const rows = await reader
 		.select({ personId: entries.personId, net: entries.net, amount: entries.amount, id: entries.id, source: entries.source })
 		.from(entries)
 		.innerJoin(paymentTypes, eq(paymentTypes.id, entries.paymentTypeId))

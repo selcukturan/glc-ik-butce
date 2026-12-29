@@ -45,6 +45,8 @@ export interface MonthContext {
 	sgkDays: number;
 	/** Yıl başından önceki ayın sonuna kadar biriken vergi matrahı */
 	previousTaxBase: number;
+	/** Aynı ayların asgari ücret matrahı; verilmezse asgari ücret yıl boyunca aynı sayılır */
+	previousMinWageBase?: number;
 	/** Bir ve iki önceki aydan devreden SGK matrahı */
 	carry1: number;
 	carry2: number;
@@ -87,7 +89,7 @@ export interface MonthResult extends Deductions {
 const ceilingOf = (c: MonthContext) => mulDiv(c.legal.sgkCeiling, c.sgkDays, 30);
 
 /** İşçi kesintileri ve net. Netten brüte arama bunu çok kez çağırır, bu yüzden yalındır. */
-export function deduct(t: Totals, c: MonthContext, minTax = minWageTax(c.month, c.legal)): Deductions {
+export function deduct(t: Totals, c: MonthContext, minTax = minWageTax(c.month, c.legal, c.previousMinWageBase)): Deductions {
 	const { legal, rates } = c;
 	const ceiling = ceilingOf(c);
 	let sgkBase = Math.min(ceiling, t.sgk + c.carry1 + c.carry2);
@@ -178,7 +180,7 @@ export const startingTaxBase = (m: YM, cumulative: number) => (monthOf(m) === 1 
  */
 export function grossUp(net: number, before: Totals, c: MonthContext, parts: (gross: number) => Totals): number {
 	if (net <= 0) return 0;
-	const minTax = minWageTax(c.month, c.legal);
+	const minTax = minWageTax(c.month, c.legal, c.previousMinWageBase);
 	const target = net + (before.gross === 0 ? 0 : deduct(before, c, minTax).net);
 	const netOf = (g: number) => deduct(addTotals(before, parts(g)), c, minTax).net;
 

@@ -35,6 +35,17 @@ const forceScope = async (who: Who, scope: { company?: string } | null) => {
 	if (scope) await rows('insert into user_scopes (user_id, company_id) values ($1, $2)', [ids[who], scope.company ?? null]);
 };
 
+/** Hazırlayanın bir iznini kapatır; dönen fonksiyon geri verir */
+const denyPreparer = async (key: string, operation: string) => {
+	const [resource] = await list('acl_resources', `key = "${key}"`);
+	const [action] = await list('acl_actions', `key = "${operation}"`);
+	const denied = await api('collections/acl_permissions/records', {
+		method: 'POST',
+		body: JSON.stringify({ resource: resource.id, action: action.id, user: ids.preparer, effect: 'deny', label: `Test${TAG}`, search_label: `test${TAG}` })
+	});
+	return () => remove('acl_permissions', denied.id);
+};
+
 test.describe.configure({ mode: 'serial', timeout: 120_000 });
 test.use({ actionTimeout: 15_000 });
 
@@ -74,9 +85,21 @@ test('veri kapsamı: verilmeden hiçbir veri görünmez; kimse kendininkini değ
 
 test('dönem açılır; tanımlar ve girdiler dosyadan yüklenir', async ({ browser }) => {
 	const page = await as(browser, 'preparer');
+	// Versiyon seçilmeden açılan ekran hata vermez, ne yapılacağını söyler
+	for (const screen of ['butce.veri.personel', 'butce.parametre.ucret_kurali']) {
+		await page.goto(urlOf(screen));
+		await expect(page.getByText('Versiyon seçilmedi')).toBeVisible();
+	}
 	await page.goto(urlOf('butce.yonetim.donem'));
 	await expect(page.getByRole('button', { name: 'Yeni dönem' })).toBeVisible();
 	if ((await rows('select 1 from payment_types limit 1')).length === 0) {
+		// Set, yazdığı her ekranın iznini ister
+		const allow = await denyPreparer('butce.yonetim.kod', 'update');
+		const answer = page.waitForResponse((r) => r.url().includes('applyStarter'));
+		await page.getByRole('button', { name: 'Üretim şirketi' }).click();
+		expect(await (await answer).text()).toContain('403');
+		expect(await rows('select 1 from job_types limit 1')).toEqual([]);
+		await allow();
 		await page.getByRole('button', { name: 'Üretim şirketi' }).click();
 		await expect(page.getByTestId('starter')).toHaveCount(0);
 	}
@@ -96,6 +119,14 @@ test('dönem açılır; tanımlar ve girdiler dosyadan yüklenir', async ({ brow
 
 test('şirketler: Türkçe arama, aynı ad ve değişiklik kaydı', async ({ browser }) => {
 	const page = await as(browser, 'admin');
+	// Yöneticinin versiyonu yoktur: ortak yasal tutarlar yine açıktır, versiyona bağlı sayfa versiyon ister
+	await page.goto(urlOf('butce.parametre.yasal'));
+	await expect(page.getByRole('grid')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Oluştur', exact: true })).toBeVisible();
+	await page.getByRole('tab', { name: 'Tahmini artış' }).click();
+	await expect(page.getByText('Versiyon seçilmedi')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Oluştur', exact: true })).toHaveCount(0);
+
 	await page.goto(urlOf('butce.tanim.sirket'));
 	const create = async (name: string) => {
 		await page.getByRole('button', { name: 'Oluştur', exact: true }).first().click();
@@ -146,6 +177,28 @@ test('hatalı dosyanın hiçbir satırı kaydedilmez, hata satırıyla gösteril
 	await expect(dialog(page).getByRole('button', { name: 'Kaydet' })).toBeDisabled();
 	await dialog(page).getByRole('button', { name: 'Kapat' }).click();
 	expect(await count('entries', v.id)).toBe(before);
+
+	// Denetim sürerken pencere kapatılsa da ikinci dosya seçilemez: aynı pencere yeniden açılır
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	const isPreview = (url: URL) => url.pathname.endsWith('/previewUpload');
+	await page.route(isPreview, async (route) => {
+		await held;
+		await route.continue();
+	});
+	let choosers = 0;
+	page.on('filechooser', () => choosers++);
+	const picked = pickFile(page, 'butce.hesap.ek', PERIOD, { extra: [good] });
+	await expect(dialog(page).getByRole('status')).toBeVisible();
+	await dialog(page).getByRole('button', { name: 'Kapat' }).click();
+	await expect(dialog(page)).toHaveCount(0);
+	await page.getByRole('button', { name: 'Yükle', exact: true }).click();
+	await expect(dialog(page).getByRole('status')).toBeVisible();
+	expect(choosers).toBe(0);
+	release();
+	await picked;
+	await page.unroute(isPreview);
+	await dialog(page).getByRole('button', { name: 'Kapat' }).click();
 
 	// Doğru yükleme topluca geri alınır
 	await uploadSheets(page, 'butce.hesap.ek', PERIOD, { extra: [good, { ...good, personId: '00002' }] });
@@ -325,6 +378,24 @@ test('hesaplanır; girdi değişince eskir ve onaya gönderilemez; özet satırl
 	await calculate(page);
 	await expect(page.getByTestId('blockers')).toContainText(APPROVAL_SCOPE);
 	await expect(page.getByTestId('calc')).not.toContainText('kişi');
+	// Kapsam dışındaki girişin uyarısı ne ekranda ne sunucunun yanıtındadır
+	const [foreign] = await rows<{ id: number }>('select e.id from entries e join persons p on p.id = e.person_id where e.version_id = $1 and p.company_id <> $2 limit 1', [
+		v.id,
+		mine.id
+	]);
+	await rows(`update calc_runs set warnings = $2 where id = (select max(id) from calc_runs where version_id = $1)`, [
+		v.id,
+		JSON.stringify([{ code: 'no_match', entryId: foreign.id, month: 202802, value: 987654321 }])
+	]);
+	const request = page.waitForRequest((r) => r.url().includes('getCalculation'));
+	await page.reload();
+	const url = (await request).url();
+	const answer = async () => (await page.request.get(url)).text();
+	expect(await answer()).toContain('fullScope');
+	expect(await answer()).not.toContain('987654321');
+	await forceScope('preparer', {});
+	expect(await answer()).toContain('987654321');
+	await forceScope('preparer', { company: mine.id });
 	await expect(page.getByRole('button', { name: 'Onaya gönder' })).toBeDisabled();
 	await forceScope('preparer', null);
 	const runs = await count('calc_runs', v.id);
@@ -378,6 +449,12 @@ test('onaylayan geri gönderir, sonra yayına alır; yayındaki versiyon değiş
 	await expect(preparer.getByRole('grid')).toBeVisible();
 	await expect(preparer.getByRole('button', { name: 'Yükle', exact: true })).toHaveCount(0);
 	await expect(preparer.getByRole('button', { name: 'Oluştur', exact: true })).toHaveCount(0);
+	// Ortak yasal tutar kilitli versiyondan etkilenmez, versiyonun kendi oranı kilitlidir
+	await preparer.goto(urlOf('butce.parametre.yasal'));
+	await expect(preparer.getByRole('button', { name: 'Oluştur', exact: true })).toBeVisible();
+	await preparer.getByRole('tab', { name: 'Tahmini artış' }).click();
+	await expect(preparer.getByTestId('version-bar')).toBeVisible();
+	await expect(preparer.getByRole('button', { name: 'Oluştur', exact: true })).toHaveCount(0);
 });
 
 test('rapor kullanıcısı yalnızca kendi şirketini görür, kişi bazlı raporu görmez', async ({ browser }) => {
@@ -426,6 +503,14 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 	expect(second.status).toBe('draft');
 	for (const table of ['persons', 'entries', 'raises', 'workdays', 'inflation_rates']) expect(await count(table, second.id), table).toBe(await count(table, first.id));
 
+	// Sicilsiz kişi ve işe alım aynı dosyada: geçici siciller çakışmaz
+	const [, sample] = sampleInputs(TAG).find(([screen]) => screen === 'butce.veri.personel')!;
+	const { code: _, ...unnamed } = sample.persons[1];
+	await uploadSheets(page, 'butce.veri.personel', PERIOD, { persons: [unnamed], hires: [{ ...sample.hires[0], people: 2 }] });
+	expect(await rows(`select code from persons where version_id = $1 and code like 'YENI-%' order by code`, [second.id])).toEqual(
+		[1, 2, 3, 4, 5, 6].map((n) => ({ code: `YENI-000${n}` }))
+	);
+
 	// Bordro icmali: tam tutarlar kontrol bekleyen ödeme olarak taşınır, icmal silinince gider
 	await page.goto(urlOf('butce.veri.icmal'));
 	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toBeVisible();
@@ -447,19 +532,14 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 	};
 	// Personeli güncelleme yetkisi yoksa icmal de kişileri değiştiremez: açık sayfada sunucu, yenilenince ekran engeller
 	await pickPayroll(page, payroll);
-	const [resource] = await list('acl_resources', 'key = "butce.veri.personel"');
-	const [action] = await list('acl_actions', 'key = "update"');
-	const denied = await api('collections/acl_permissions/records', {
-		method: 'POST',
-		body: JSON.stringify({ resource: resource.id, action: action.id, user: ids.preparer, effect: 'deny', label: `Test${TAG}`, search_label: `test${TAG}` })
-	});
+	const allow = await denyPreparer('butce.veri.personel', 'update');
 	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
 	await expect(dialog(page).getByRole('alert')).toBeVisible();
 	expect(await rows('select 1 from persons where version_id = $1 and payroll is not null', [second.id])).toEqual([]);
 	await page.reload();
 	await expect(page.getByTestId('version-bar')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toHaveCount(0);
-	await remove('acl_permissions', denied.id);
+	await allow();
 	await page.reload();
 	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toBeVisible();
 	await pickPayroll(page, payroll);
@@ -471,12 +551,59 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 	await page.getByRole('button', { name: 'İcmali sil' }).click();
 	await dialog(page).getByRole('button', { name: 'Sil', exact: true }).click();
 	await expect.poll(pending).toEqual([]);
+	const [log] = await rows<{ before: Record<string, unknown>; after: Record<string, unknown> }>(
+		`select a.before, a.after from audit_log a join persons p on p.id::text = a.record_id where a.table_name = 'persons' and p.version_id = $1 and p.code = '00002' order by a.id desc limit 1`,
+		[second.id]
+	);
+	expect(log).toMatchObject({ before: { taxBase: 40_800_000 }, after: { taxBase: null, payroll: null } });
+
+	// Net ücretlinin brüt karşılığı boşsa net tutar brüte çevrilir: hesaplanan net, icmaldekini tutar
+	await pickPayroll(page, { ...payroll, 'Ücret brüt mü net mi': 'Net', 'Net ödeme': 60_000 });
+	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+	await expect(page.getByRole('grid')).toContainText('Tutuyor');
+
+	// İki şirkette aynı sicil ve ad: listede olmayanlar sayfayı bozmadan gösterilir
+	const stranger = {
+		'Sicil no': 'X-1',
+		'Ad soyad': 'Deneme Kişi',
+		'Olması gereken SGK günü': 30,
+		'Ödenen SGK günü': 30,
+		'Ücret brüt mü net mi': 'Brüt',
+		'Temel ücret, ödenen': 60_000
+	};
+	const others = [await companyLike('Örnek Gıda'), await companyLike('Örnek Lojistik')];
+	await pickPayroll(page, ...others.map((c) => ({ Şirket: c.name, ...stranger })));
+	await expect(dialog(page).getByText('Dosyada olup personel listesinde olmayanlar, kaydedilmez (2)')).toBeVisible();
 
 	await page.goto(urlOf('butce.yonetim.donem'));
 	await period.getByRole('button', { name: 'Sil: v2' }).click();
 	await dialog(page).getByRole('button', { name: 'Sil', exact: true }).click();
 	await expect(period.getByTestId('version')).toHaveCount(1);
 	expect(await count('persons', second.id)).toBe(0);
+});
+
+test('kilitli versiyonu olan dönemin tarihi değişmez; değişince taslağın hesabı eskir', async ({ browser }) => {
+	const page = await as(browser, 'preparer');
+	const name = `Kişisiz${TAG}`;
+	const [p] = await rows<{ id: number }>(
+		'insert into budget_periods (name, last_payroll_month, first_month, last_month) values ($1, 203012, 203101, 203112) returning id',
+		[name]
+	);
+	try {
+		const [s] = await rows<{ id: number }>(`insert into scenarios (period_id, name) values ($1, 'Temel') returning id`, [p.id]);
+		await rows(`insert into versions (scenario_id, no, status, stale, created_by) values ($1, 1, 'prepared', false, $2)`, [s.id, ids.preparer]);
+		await page.goto(urlOf('butce.yonetim.donem'));
+		await page.getByTestId('period').filter({ hasText: name }).getByRole('button', { name: 'Güncelle' }).click();
+		await dialog(page).getByLabel('Son hesaplama ayı').fill('12.2032');
+		await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+		await expect(page.getByText('versiyonu kilitlenmiş dönemin tarihleri değişmez').first()).toBeVisible();
+		await rows(`update versions set status = 'draft' where scenario_id = $1`, [s.id]);
+		await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+		await expect(dialog(page)).toHaveCount(0);
+		expect(await rows('select stale from versions where scenario_id = $1', [s.id])).toEqual([{ stale: true }]);
+	} finally {
+		await rows('delete from budget_periods where id = $1', [p.id]);
+	}
 });
 
 test('yetkisiz kullanıcı: menüde yok, sayfa kapalı, sunucu doğrudan istense de vermez', async ({ browser }) => {

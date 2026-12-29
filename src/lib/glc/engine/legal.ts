@@ -62,9 +62,13 @@ function rawTax(base: number, brackets: TaxBracket[]): number {
 export const incomeTax = (previous: number, base: number, brackets: TaxBracket[]) =>
 	base <= 0 ? 0 : mulDiv(rawTax(previous + base, brackets) - rawTax(previous, brackets), 1, PPM);
 
-/** Asgari ücretin o aydaki gelir vergisi: yıl başından birikir, eksik günde de tamdır */
-export function minWageTax(m: number, legal: Legal): number {
-	const { minWage, general } = legal;
-	const base = minWage - mulDiv(minWage, general.employee, PPM) - mulDiv(minWage, general.employeeUnemployment, PPM);
-	return incomeTax(base * (monthOf(m) - 1), base, legal.brackets);
+/** Asgari ücretin aylık gelir vergisi matrahı */
+export const minWageBase = ({ minWage, general }: Legal) => minWage - mulDiv(minWage, general.employee, PPM) - mulDiv(minWage, general.employeeUnemployment, PPM);
+
+/**
+ * Asgari ücretin o aydaki gelir vergisi: yıl başından birikir, eksik günde de tamdır.
+ * @param previous Yılın önceki aylarının matrahı; verilmezse asgari ücret yıl boyunca aynı sayılır
+ */
+export function minWageTax(m: number, legal: Legal, previous = minWageBase(legal) * (monthOf(m) - 1)): number {
+	return incomeTax(previous, minWageBase(legal), legal.brackets);
 }

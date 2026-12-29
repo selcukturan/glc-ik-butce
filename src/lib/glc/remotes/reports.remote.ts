@@ -52,7 +52,7 @@ export const getPersonDetail = query(v.object({ versionId: id, personId: id, yea
 export const getTransfer = command(id, async (versionId) => {
 	await requirePermission(RESOURCE, 'export'); // 🔒
 	return guard(async () => {
-		const { version, scope } = await openVersion(versionId, true);
+		const { version, scope } = await openVersion(versionId, await seesDrafts());
 		if (version.status !== 'published' && version.status !== 'archived') throw new UserError('Aktarım, versiyon yayına alınınca açılır.');
 		const tables = await transferTables(version, scope);
 		await writeDownload(db, 'aktarim', { versionId });
@@ -70,5 +70,5 @@ const downloadSchema = v.object({
 export const logDownload = command(downloadSchema, async ({ report, ...detail }) => {
 	await requirePermission(RESOURCE, 'export'); // 🔒
 	if (report === 'persons') await requirePermission(RESOURCE, 'view');
-	await writeDownload(db, `rapor.${report}`, detail);
+	await guard(() => writeDownload(db, `rapor.${report}`, detail));
 });

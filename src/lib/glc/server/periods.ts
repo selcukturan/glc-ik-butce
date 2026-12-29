@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, notBetween, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, ne, notBetween, or, sql } from 'drizzle-orm';
 import { monthDiff, type YM } from '../engine/month.js';
 import { currentUserId, writeAudit, type Transaction } from './audit.js';
 import { getContext, getVersion, lockDraft, UserError } from './context.js';
@@ -67,7 +67,7 @@ export async function createPeriod(values: PeriodValues): Promise<void> {
 	});
 }
 
-/** Tarihler yalnızca hiçbir versiyonda kişi yokken değişir: girilmiş aylar dönemin dışında kalmasın */
+/** Tarihler yalnızca bütün versiyonlar taslakken ve hiçbirinde kişi yokken değişir: girilmiş aylar dönemin dışında kalmasın */
 export async function updatePeriod(id: number, values: PeriodValues): Promise<void> {
 	checkPeriod(values);
 	await db.transaction(async (tx) => {
@@ -76,13 +76,17 @@ export async function updatePeriod(id: number, values: PeriodValues): Promise<vo
 		const moved = before.firstMonth !== values.firstMonth || before.lastMonth !== values.lastMonth || before.lastPayrollMonth !== values.lastPayrollMonth;
 		if (moved) {
 			const filled = await tx
-				.select({ id: persons.id })
-				.from(persons)
-				.innerJoin(versions, eq(versions.id, persons.versionId))
+				.select({ id: versions.id })
+				.from(versions)
 				.innerJoin(scenarios, eq(scenarios.id, versions.scenarioId))
-				.where(eq(scenarios.periodId, id))
+				.leftJoin(persons, eq(persons.versionId, versions.id))
+				.where(and(eq(scenarios.periodId, id), or(ne(versions.status, 'draft'), isNotNull(persons.id))))
 				.limit(1);
-			if (filled.length) throw new UserError('Kişi girilmiş dönemin tarihleri değişmez. Yeni dönem açıp versiyonu oraya kopyalayın.');
+			if (filled.length) throw new UserError('Kişi girilmiş ya da versiyonu kilitlenmiş dönemin tarihleri değişmez. Yeni dönem açıp versiyonu oraya kopyalayın.');
+			await tx
+				.update(versions)
+				.set({ stale: true })
+				.where(inArray(versions.scenarioId, tx.select({ id: scenarios.id }).from(scenarios).where(eq(scenarios.periodId, id))));
 		}
 		const [after] = await tx.update(budgetPeriods).set(values).where(eq(budgetPeriods.id, id)).returning();
 		await writeAudit(tx, budgetPeriods, [{ before, after }]);

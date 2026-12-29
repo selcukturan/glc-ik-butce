@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { previewEntry, type ExcludeReason } from '../engine/preview.js';
 import type { RowError } from '../sheets/types.js';
-import { writeAudit } from './audit.js';
+import { writeAudit, type Transaction } from './audit.js';
 import { entryFilter, getContext, lockDraft, requireVersion, UserError, type Context } from './context.js';
 import { db } from './db/index.js';
 import { entries } from './db/schema.js';
@@ -93,10 +93,13 @@ const uploaded = (screen: ScreenStore, ctx: Context, batch?: string) =>
 
 /** Ekrana dosyadan eklenen son satırlar; geri alınacak yükleme yoksa null */
 export async function lastUpload(screen: ScreenStore): Promise<{ batch: string; count: number } | null> {
-	const ctx = await getContext();
+	return lastBatch(db, screen, await getContext());
+}
+
+async function lastBatch(reader: Transaction | typeof db, screen: ScreenStore, ctx: Context): Promise<{ batch: string; count: number } | null> {
 	if (!ctx.version || kindsOf(screen).length === 0) return null;
-	const [last] = await db.select({ batch: entries.batch }).from(entries).where(uploaded(screen, ctx)).orderBy(desc(entries.batch)).limit(1);
-	return last ? { batch: last.batch!, count: await db.$count(entries, uploaded(screen, ctx, last.batch!)) } : null;
+	const [last] = await reader.select({ batch: entries.batch }).from(entries).where(uploaded(screen, ctx)).orderBy(desc(entries.batch)).limit(1);
+	return last ? { batch: last.batch!, count: await reader.$count(entries, uploaded(screen, ctx, last.batch!)) } : null;
 }
 
 export async function undoUpload(screen: ScreenStore, args: { versionId: number; batch: string }): Promise<number> {
@@ -105,7 +108,7 @@ export async function undoUpload(screen: ScreenStore, args: { versionId: number;
 	return db.transaction(async (tx) => {
 		await lockDraft(tx, args.versionId);
 		// Ekrandaki bilgi eskimiş olabilir: yalnızca son yükleme geri alınır
-		if ((await lastUpload(screen))?.batch !== args.batch) throw new UserError('Bu arada yeni bir yükleme yapılmış. Sayfayı yenileyin.');
+		if ((await lastBatch(tx, screen, ctx))?.batch !== args.batch) throw new UserError('Bu arada yeni bir yükleme yapılmış. Sayfayı yenileyin.');
 		const rows = await tx
 			.delete(entries)
 			.where(uploaded(screen, ctx, args.batch))

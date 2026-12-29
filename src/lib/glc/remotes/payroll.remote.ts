@@ -38,5 +38,5 @@ export const removePayroll = command(v.number(), async (versionId) => {
 /** Karşılaştırma dosyası tarayıcıda üretilir; burada yetki denetlenir ve indirme kaydı yazılır */
 export const logPayroll = command(v.object({ versionId: v.number(), rows: v.number() }), async (detail) => {
 	await requirePermission(RESOURCE, 'export'); // 🔒
-	await writeDownload(db, RESOURCE, detail);
+	await guard(() => writeDownload(db, RESOURCE, detail));
 });

@@ -1,5 +1,5 @@
 import { amountIn, applyRates, limitHours, matches, ratesFor, shareAmount, splitHours, type Share } from './allocate.js';
-import type { Legal, OvertimeType } from './legal.js';
+import { minWageBase, type Legal, type OvertimeType } from './legal.js';
 import { mulDiv, PPM, raise, rate, split } from './money.js';
 import { addMonths, dateToYm, monthDiff, monthOf, monthRange, paidDays, yearOf, type YM } from './month.js';
 import {
@@ -56,6 +56,10 @@ export function prepareBudget(input: BudgetInput) {
 	const months = monthRange(firstMonth, lastMonth);
 	const types = new Map(input.types.map((t) => [t.id, t]));
 	const legalOf = new Map<YM, Legal>(months.map((m) => [m, input.legal(m)]));
+	// Yıl içinde asgari ücret değişebilir: her ayın istisnası, önceki ayların kendi tutarları üzerinden birikir
+	const previousMinWageBase = new Map(
+		months.map((m) => [m, monthRange(yearOf(m) * 100 + 1, m).reduce((sum, x) => (x < m ? sum + minWageBase(input.legal(x)) : sum), 0)])
+	);
 	const warnings: Warning[] = [];
 	const position = new Map(persons.map((p, i) => [p.id, i]));
 
@@ -205,7 +209,8 @@ export function prepareBudget(input: BudgetInput) {
 				}
 			}
 			const until = [x.to, own?.until].filter((d) => d != null).map(dateToYm);
-			if (until.length) ends[x.kind] = Math.min(...until);
+			// Aynı ayda iki satır varsa sonrakinin değeri kullanılır, bitişi de onunkidir
+			ends[x.kind] = until.length ? Math.min(...until) : undefined;
 		}
 		return { inc, ends };
 	};
@@ -232,6 +237,7 @@ export function prepareBudget(input: BudgetInput) {
 			rates,
 			sgkDays,
 			previousTaxBase: startingTaxBase(m, state.taxBase),
+			previousMinWageBase: previousMinWageBase.get(m),
 			carry1: full ? 0 : state.carry1,
 			carry2: full ? 0 : state.carry2,
 			taxDeduction: p.taxDeduction
@@ -456,7 +462,7 @@ export function prepareBudget(input: BudgetInput) {
 		months.forEach((m, k) => {
 			before.push({ ...state });
 			if (days[i][k] === 0) {
-				if (monthOf(m) === 1) state.taxBase = 0;
+				if (monthOf(m) === 1) Object.assign(state, { taxBase: 0, premium: 0 });
 				state.carry2 = state.carry1;
 				state.carry1 = 0;
 				return;

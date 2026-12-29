@@ -91,5 +91,5 @@ export const applyUpload = command(v.object({ screen, upload: uploadSchema }), a
 /** Dosya tarayıcıda, ekrandaki satırlardan üretilir; burada yetki denetlenir ve indirme kaydı yazılır */
 export const logExport = command(v.object({ screen, versionId: v.nullable(v.number()), rows: v.number() }), async ({ screen, ...detail }) => {
 	await requirePermission(screen, 'export'); // 🔒
-	await writeDownload(db, screen, detail);
+	await guard(() => writeDownload(db, screen, detail));
 });

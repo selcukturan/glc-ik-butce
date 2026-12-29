@@ -98,6 +98,13 @@ export const payrollScreen = (types: PayrollType[]): ScreenDef => ({
 	sheets: [{ key: 'payroll', name: 'Bordro icmali', columns: payrollColumns(types) }]
 });
 
+/** İcmalde ödenen tutar. Net ücretlide icmaldeki brüt karşılık kullanılır; o boşsa net tutar brüte çevrilir. */
+export function paidAmount(payroll: Record<string, number>, type: Pick<PayrollType, 'id' | 'kind'>): { amount: number; net: boolean } {
+	const paid = payroll[`paid:${type.id}`] ?? 0;
+	if (type.kind !== 'wage') return { amount: paid, net: false };
+	return payroll.wageGross ? { amount: payroll.wageGross, net: false } : { amount: paid, net: Boolean(payroll.wageIsNet) };
+}
+
 /** Yok sayılan sütunun eşlemesi */
 export const IGNORE = 'ignore';
 
