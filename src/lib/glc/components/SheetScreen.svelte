@@ -114,7 +114,9 @@
 		});
 	/** Kapsamlı ödeme girişleri: dağılım önizlenir, son yükleme geri alınır */
 	const isEntry = (s: SheetDef) => s.columns.some((c) => c.key === 'companyId') && s.columns.some((c) => c.key === 'jobTypeId') && screen.startsWith('butce.hesap.');
-	const last = $derived(def.sheets.some(isEntry) ? getLastUpload(screen).current : null);
+	// .current ayrı okunur: aynı $derived içinde okununca yüklemeden sonra tazelenmiyor
+	const lastUpload = $derived(def.sheets.some(isEntry) ? getLastUpload(screen) : null);
+	const last = $derived(lastUpload?.current);
 	const undo = async () => {
 		const { batch, count } = last!;
 		if (

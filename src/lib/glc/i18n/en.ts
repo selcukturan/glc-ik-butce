@@ -45,7 +45,7 @@ export const EN: Record<string, string> = {
 	'Yeni dönem': 'New period',
 	'Başlangıç seti': 'Starter set',
 	'Ödeme türleri, görev tipleri, örnek kodlar ve açıklanmış yasal tutarlar hazır gelir. Hepsini sonra değiştirebilirsiniz.':
-		'Comes with payment types, job types, sample codes and published legal amounts. You can change all of them later.',
+		'Comes with payment types, job types, sample codes and published statutory amounts. You can change all of them later.',
 	'Başlangıç seti yüklendi': 'Starter set loaded',
 	'Genel şirket': 'General company',
 	'Üretim şirketi': 'Manufacturing company',
@@ -267,7 +267,7 @@ export const EN: Record<string, string> = {
 	'Geçerlilik bitişi': 'Valid until',
 	'Boşsa süresizdir.': 'If blank, there is no end.',
 	Kaynak: 'Source',
-	'Yasal tutarlar': 'Legal amounts',
+	'Yasal tutarlar': 'Statutory amounts',
 	'Oran ve tutarlar tarih aralığıyla tutulur. Aralık bitince yeni tutar yeni satır olarak eklenir.':
 		'Rates and amounts are kept by date range. When a range ends, the new amount is added as a new row.',
 	'Tutarı açıklanmamış yıl için son bilinen tutar kullanılır; "Tahmini artış" sekmesine oran girilirse o oranla artırılır.':
@@ -320,7 +320,7 @@ export const EN: Record<string, string> = {
 	'Oran 2': 'Rate 2',
 	'Maliyet merkezi 3': 'Cost center 3',
 	'Oran 3': 'Rate 3',
-	'Personel ve kadro': 'Personnel and positions',
+	'Personel ve kadro': 'Personnel and headcount',
 	'Bordro icmali şablonu kullanılıyorsa personel listesi ayrıca gerekmez.': 'If the payroll summary template is used, a separate personnel list is not needed.',
 	'Sicil no boş bırakılan kişi yeni sayılır; ödemeleri "Yinelenen ödemeler" ekranında girilir.':
 		'A person with a blank employee no is treated as new; their payments are entered on the "Recurring payments" screen.',
@@ -428,7 +428,7 @@ export const EN: Record<string, string> = {
 		'Monthly bonuses are entered in the month columns. Yearly bonuses are entered in the "Year" and "Yearly amount" columns and divided equally over 12 months.',
 	'SGK tavanını aşan kısım izleyen en fazla iki aya kendiliğinden devreder.': 'The part above the SGK ceiling automatically carries over to at most the next two months.',
 	'Yıllık tutar': 'Yearly amount',
-	'Ek ödemeler': 'Extra payments',
+	'Ek ödemeler': 'Additional payments',
 	'Her ay olmayan ödemeler: kıdem, ihbar, izin, yardımlar, muhtelif. Ödeneceği her ay ayrı girilir, boş aya ödeme yazılmaz.':
 		'Payments not made every month: severance, notice, leave, allowances, miscellaneous. Each payment month is entered separately; nothing is written to a blank month.',
 	'Tutar ilk hesaplama ayının zamsız değeridir; ödeme ayına kadarki zamlar ücret kurallarından eklenir.':
@@ -526,7 +526,7 @@ export const EN: Record<string, string> = {
 	'Versiyon bulunamadı.': 'Version not found.',
 	'Versiyon kilitli: yalnızca taslak değiştirilebilir.': 'The version is locked: only drafts can be changed.',
 	'PostgreSQL Hatası:': 'PostgreSQL error:',
-	'Yasal tutarlar eksik: {names}': 'Missing legal amounts: {names}',
+	'Yasal tutarlar eksik: {names}': 'Missing statutory amounts: {names}',
 	'Önce "Temel ücret" ödeme türünü tanımlayın.': 'First define the "Base wage" payment type.',
 	'Bu kayıt başka kayıtlarda kullanılıyor, silinemez.': 'This record is used by other records and cannot be deleted.',
 	'Bu kayıt zaten var.': 'This record already exists.',
@@ -643,7 +643,7 @@ export const EN: Record<string, string> = {
 	'Yıllık fazla mesai sınırını aşan kişiler': 'People exceeding the yearly overtime limit',
 	'Teşvik hakkı biten kişiler, sonraki aylarda düşülmedi': 'People whose incentive entitlement ended, not deducted in later months',
 	'Yıl içinde başlayan ya da dönen kişiler, sonraki yıllar 12 aya tamamlandı': 'People who start or return during the year, following years completed to 12 months',
-	'Resmi tutarı olmadığı için tahmini artışla hesaplanan yasal tutarlar': 'Legal amounts estimated because no official amount exists',
+	'Resmi tutarı olmadığı için tahmini artışla hesaplanan yasal tutarlar': 'Statutory amounts estimated because no official amount exists',
 	'Resmi tutarı ve tahmini artışı olmayan yasal tutarlar, önceki yılın tutarı kullanıldı':
 		"Legal amounts with neither an official amount nor an estimated increase, previous year's amount used",
 	'Kime ne kadar yazılacak?': 'Who gets how much?',
@@ -695,5 +695,6 @@ export const EN: Record<string, string> = {
 	Aynı: 'Same',
 	'Tanınmayan ya da dönem dışında kalan sütunlar okunmadı: {names}': 'Columns not recognized or outside the period were not read: {names}',
 	'İlk {count} hata gösteriliyor.': 'Showing the first {count} errors.',
-	'Değişiklik yok.': 'No changes.'
+	'Değişiklik yok.': 'No changes.',
+	'Bu arada yeni bir yükleme yapılmış. Sayfayı yenileyin.': 'There has been a new upload in the meantime. Please refresh the page.'
 };

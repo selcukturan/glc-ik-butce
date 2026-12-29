@@ -104,6 +104,8 @@ export async function undoUpload(screen: ScreenStore, args: { versionId: number;
 	if (requireVersion(ctx).id !== args.versionId) throw new UserError('Üzerinde çalıştığınız versiyon başka bir sekmede değişti. Sayfayı yenileyin.');
 	return db.transaction(async (tx) => {
 		await lockDraft(tx, args.versionId);
+		// Ekrandaki bilgi eskimiş olabilir: yalnızca son yükleme geri alınır
+		if ((await lastUpload(screen))?.batch !== args.batch) throw new UserError('Bu arada yeni bir yükleme yapılmış. Sayfayı yenileyin.');
 		const rows = await tx
 			.delete(entries)
 			.where(uploaded(screen, ctx, args.batch))
