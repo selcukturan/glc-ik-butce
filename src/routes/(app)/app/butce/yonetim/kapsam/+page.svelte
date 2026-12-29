@@ -3,6 +3,7 @@
 	import { t } from '#lib/app/localization/index.js';
 	import { DrawerFormContent, Page } from '#lib/components/templates/index.js';
 	import { createHashDrawer, Drawer } from '#lib/components/ui/drawer/index.js';
+	import { confirm } from '#lib/components/ui/confirm/index.js';
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import { createToaster, Toasts } from '#lib/components/ui/toast/index.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
@@ -10,7 +11,7 @@
 	import Field from '#lib/glc/components/Field.svelte';
 	import { errorText } from '#lib/glc/format.js';
 	import { g } from '#lib/glc/i18n/index.js';
-	import { getScopes, setScope, setSettings } from '#lib/glc/remotes/scopes.remote.js';
+	import { anonymize, getScopes, setScope, setSettings } from '#lib/glc/remotes/scopes.remote.js';
 
 	const RESOURCE = 'butce.yonetim.kapsam';
 	const toaster = createToaster({ name: 'scope-toaster' });
@@ -41,6 +42,10 @@
 		e.preventDefault();
 		const scope = { userId: drawer.id, all, companies: all ? [] : companies, costCenters: all ? [] : centers.map(Number) };
 		if (await work.run(() => setScope(scope), t('toast_saved_title'))) drawer.closeClean();
+	};
+	const clean = async () => {
+		const message = g('Kişiler, ödemeleri ve bordro satırları kalıcı olarak silinir. Şirket raporu ve bütçe aktarımı kalır.');
+		if (await confirm({ message, yes: g('Arındır'), no: t('close'), danger: true })) await work.run(() => anonymize(), t('toast_saved_title'));
 	};
 	let retention = $state<number | null>(null);
 
@@ -89,6 +94,14 @@
 							/>
 						{/if}
 					</div>
+					{#if data.expired.length}
+						<div class="flex w-full flex-wrap items-center gap-3" data-testid="expired">
+							<span>
+								{g('Saklama süresi dolan versiyonlar')}: {data.expired.map((x) => `${x.period}, ${x.scenario} v${x.no}`).join('; ')}
+							</span>
+							{#if editable}<input.Button size="sm" color="danger" label={g('Kişilerden arındır')} loading={work.busy} onclick={clean} />{/if}
+						</div>
+					{/if}
 				</section>
 				<div class="slc-card overflow-x-auto">
 					<table class="w-full" data-testid="scopes">

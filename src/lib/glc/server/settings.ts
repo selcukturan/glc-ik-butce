@@ -5,7 +5,7 @@ import { glcSettings } from './db/schema.js';
 export interface GlcSettings {
 	/** İki onayı farklı kişiler verir; tek kişilik kurumlar kapatabilir */
 	separateApprovers: boolean;
-	/** Yayından kalkan ya da taslak kalan versiyonun kişi verisi kaç yıl tutulur; 0: sınırsız */
+	/** Biten dönemin kişi verisi kaç yıl tutulur; 0: sınırsız (bkz. retention.ts) */
 	retentionYears: number;
 }
 const DEFAULTS: GlcSettings = { separateApprovers: true, retentionYears: 10 };

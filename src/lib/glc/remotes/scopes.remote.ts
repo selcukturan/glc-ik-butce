@@ -6,6 +6,7 @@ import { Collections } from '#lib/types/pocketbase-types.js';
 import { currentUserId } from '../server/audit.js';
 import { guard } from '../server/guard.js';
 import { loadScopes, saveScope } from '../server/scopes.js';
+import { anonymizeExpired, expiredVersions } from '../server/retention.js';
 import { getSettings, saveSettings } from '../server/settings.js';
 
 const RESOURCE = 'butce.yonetim.kapsam';
@@ -13,15 +14,17 @@ type User = { id: string; label: string; email: string; expand?: { role?: { labe
 
 export const getScopes = query(async () => {
 	await requirePermission(RESOURCE, 'list'); // 🔒
-	const [users, data, settings] = await Promise.all([
+	const [users, data, settings, expired] = await Promise.all([
 		read(pb().collection(Collections.SysUsers).getFullList({ fields: 'id,label,email,expand.role.label', expand: 'role', sort: 'label' })) as Promise<User[]>,
 		guard(loadScopes),
-		guard(() => getSettings())
+		guard(() => getSettings()),
+		guard(expiredVersions)
 	]);
 	const me = currentUserId();
 	return {
 		...data,
 		settings,
+		expired,
 		users: users.map((u) => ({
 			id: u.id,
 			name: u.label || u.email,
@@ -49,5 +52,12 @@ const settingsSchema = v.object({ separateApprovers: v.boolean(), retentionYears
 export const setSettings = command(settingsSchema, async (values) => {
 	await requirePermission(RESOURCE, 'update'); // 🔒
 	await guard(() => saveSettings(values));
+	await getScopes().refresh();
+});
+
+/** Saklama süresi dolan versiyonları kişilerden arındırır. Geri alınamaz. */
+export const anonymize = command(async () => {
+	await requirePermission(RESOURCE, 'update'); // 🔒
+	await guard(anonymizeExpired);
 	await getScopes().refresh();
 });
