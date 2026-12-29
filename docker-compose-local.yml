@@ -1,56 +1,80 @@
+# Canlı kurulumun yerel provası: npm run slc:production:docker, uygulama http://localhost:5757. Verisi geliştirme verisinden
+# ayrıdır; canlıdaki gibi hazır hesap gelmez. Silmek: docker compose -f docker-compose-local.yml --env-file ./.env.local down -v
+name: glc_yerel
 services:
   # NODE.JS APPLICATION
   s_app:
     build:
       context: .
       dockerfile: Dockerfile.app
-    container_name: c_node_slcapplocal
+    container_name: c_node_glc_yerel
     restart: unless-stopped
+    env_file: .env.local
     environment:
       NODE_ENV: production
-      TZ: ${TZ}
-      PORT: ${PORT}
-      ORIGIN: ${ORIGIN}
-      BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
-      PB_PORT: ${PB_PORT}
-      PB_BACKEND_URL: ${PB_BACKEND_URL}
     ports:
-      - ${PORT}:${PORT}
+      - 127.0.0.1:5757:5757
     depends_on:
       s_pocketbase:
+        condition: service_healthy
+      s_postgres:
         condition: service_healthy
     networks:
       - network_0
     healthcheck:
-      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:${PORT}/robots.txt']
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:5757/robots.txt']
       interval: 5s
       timeout: 5s
       retries: 3
-      start_period: 15s
+      start_period: 60s
+
   # POCKETBASE SQLITE DB
   s_pocketbase:
     build:
       context: .
       dockerfile: Dockerfile.pb
-    container_name: c_pocketbase_slcapplocal
-    # Dockerfile.pb sabit 8097'de başlatır (canlı); burada .env.local PB_PORT'unda (8098) dinlesin: port eşlemesi ve sağlık kontrolü bu portu kullanır
-    command: ['/pb/pocketbase', 'serve', '--http=0.0.0.0:${PB_PORT}']
+    container_name: c_pocketbase_glc_yerel
     restart: unless-stopped
+    command: ['/pb/pocketbase', 'serve', '--http=0.0.0.0:8297']
+    env_file: .env.local
     volumes:
-      - ./.slc-production/pocketbase/pb_data:/pb/pb_data
-      - ./.slc-production/pocketbase/pb_hooks:/pb/pb_hooks
-      - ./.slc-production/pocketbase/pb_migrations:/pb/pb_migrations
-      - ./.slc-production/pocketbase/pb_public:/pb/pb_public
+      - pb_data:/pb/pb_data
     ports:
-      - ${PB_PORT}:${PB_PORT}
+      - 127.0.0.1:8297:8297
     networks:
       - network_0
     healthcheck:
-      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:${PB_PORT}/api/health']
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:8297/api/health']
       interval: 5s
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  # POSTGRESQL (bütçe verisi). Dışarıya port açılmaz; yalnızca iç ağdan ulaşılır.
+  s_postgres:
+    image: postgres:18.7
+    container_name: c_postgres_glc_yerel
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Istanbul
+      POSTGRES_DB: glc
+      POSTGRES_USER: glc
+      POSTGRES_PASSWORD: ${PGPASSWORD}
+      POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale-provider=icu --icu-locale=tr-TR'
+    volumes:
+      - pg_data:/var/lib/postgresql
+    networks:
+      - network_0
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U glc -d glc']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  pb_data:
+  pg_data:
 
 networks:
   network_0:

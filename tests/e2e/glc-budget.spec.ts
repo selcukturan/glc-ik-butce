@@ -34,8 +34,6 @@ test.beforeAll(async () => {
 	await superuserLogin();
 	ids.admin = await createUser(email('admin'), `Yönetici${TAG}`, await roleOf('admin'));
 	for (const who of ['preparer', 'approver', 'reader'] as const) ids[who] = await createUser(email(who), `${ROLES[who]}${TAG}`, await roleByLabel(ROLES[who]));
-	// İlk kapsamı kurulumda veritabanı yöneticisi verir (docs/glc/kurulum.md)
-	await db.query('insert into user_scopes (user_id) values ($1)', [ids.admin]);
 });
 test.afterAll(async () => {
 	for (const page of Object.values(pages)) await page.context().close();
