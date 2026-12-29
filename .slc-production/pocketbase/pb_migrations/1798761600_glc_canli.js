@@ -11,12 +11,15 @@ migrate(
 	(app) => {
 		if ($os.getenv('GLC_REMOVE_DEMO') !== '1') return;
 
-		app.delete(app.findAuthRecordByEmail('sys_users', 'demo@slc.tr'));
+		// Hesap elle silinmişse liste boş gelir, geçiş durmaz
+		const byEmail = (collection, email) => app.findAllRecords(collection, $dbx.hashExp({ email }));
+		for (const user of byEmail('sys_users', 'demo@slc.tr')) app.delete(user);
 		// PocketBase son süper kullanıcının silinmesine izin vermez: kimsenin bilmediği bir parola verilir
-		const superuser = app.findAuthRecordByEmail('_superusers', 'demoadmin@slc.tr');
-		superuser.set('email', 'kapali@example.com');
-		superuser.setPassword($security.randomString(50));
-		app.save(superuser);
+		for (const superuser of byEmail('_superusers', 'demoadmin@slc.tr')) {
+			superuser.set('email', 'kapali@example.com');
+			superuser.setPassword($security.randomString(50));
+			app.save(superuser);
+		}
 
 		const resources = app.findAllRecords('acl_resources');
 		const inModule = (key, module) => key === module || key.startsWith(`${module}.`);

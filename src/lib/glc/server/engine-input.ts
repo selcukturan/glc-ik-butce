@@ -113,7 +113,8 @@ export function companyIncentives(rows: (typeof incentives.$inferSelect)[], list
 	return out;
 }
 
-export async function loadEngine(tx: Reader, version: VersionInfo): Promise<EngineData> {
+/** @param estimate icmalden matrahı gelmeyenlerin vergi matrahı tahmin edilsin mi? Dağılım önizlemesi matrahı kullanmaz. */
+export async function loadEngine(tx: Reader, version: VersionInfo, estimate = true): Promise<EngineData> {
 	const { id: versionId, firstMonth, lastMonth } = version;
 	const own = (table: { versionId: PgColumn }) => eq(table.versionId, versionId);
 	const people = await tx.select().from(persons).where(own(persons)).orderBy(persons.id);
@@ -267,7 +268,7 @@ export async function loadEngine(tx: Reader, version: VersionInfo): Promise<Engi
 		resolve,
 		inflation: (budgetCodeId, year) => (budgetCodeId === null ? null : (rates.get(budgetCodeId)?.[year] ?? null))
 	};
-	const warnings = estimateTaxBases(input, people);
+	const warnings = estimate ? estimateTaxBases(input, people) : [];
 	return { input, items, warnings, notices: legal.notices, people, entries: entryRows };
 }
 

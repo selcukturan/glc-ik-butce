@@ -11,7 +11,7 @@ Bütçeyi hazırlayan, onaylayan ve raporlayan kişiler için. Kurulum: [kurulum
 | Yayın onaylayan   | Versiyonları karşılaştırır; yayına alır ya da gerekçesiyle geri gönderir | Girdi ekranları, kişi bazlı rapor            |
 | Rapor kullanıcısı | Yayımlanmış bütçenin raporunu ve aktarım dosyasını alır                  | Kişi adları ve ücretler, yayımlanmamış bütçe |
 
-Rol, hangi ekranların açılacağını belirler. Hangi şirketin verisinin görüleceğini **Yönetim → Veri kapsamı** belirler; kapsam verilmeyen kullanıcı hiçbir bütçe verisi görmez. Kimse kendi kapsamını değiştiremez, bu yüzden en az iki kullanıcı gerekir.
+Rol, hangi ekranların açılacağını belirler. Hangi şirketin verisinin görüleceğini **Yönetim → Veri kapsamı** belirler; kapsam verilmeyen kullanıcı hiçbir bütçe verisi görmez. Onaya göndermek, yayına almak ve geri göndermek için kapsam **Bütün veriler** olmalıdır; hesaplamak için herhangi bir kapsam yeter. Kimse kendi kapsamını değiştiremez, bu yüzden en az iki kullanıcı gerekir.
 
 ## Örnek bütçeyle denemek
 

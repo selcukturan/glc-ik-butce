@@ -75,6 +75,12 @@
 			<Page.Main.Empty title={t('error')} description={errorText(query.error)} />
 		{:else if data === null}
 			<Page.Main.Empty icon="info" title={g('Versiyon seçilmedi')} description={g('Önce "Bütçe dönemi" ekranından bir versiyon seçin.')} />
+		{:else if data && !data.hasScope}
+			<Page.Main.Empty
+				icon="info"
+				title={g('Veri kapsamınız yok')}
+				description={g('Yöneticiniz "Veri kapsamı" ekranından size şirket ya da maliyet merkezi vermelidir.')}
+			/>
 		{:else if data}
 			<div class="mx-auto flex w-5xl max-w-full flex-col gap-4 p-4 text-sm">
 				<section class="slc-card flex flex-wrap items-center gap-4 p-4" data-testid="calc">
@@ -128,11 +134,12 @@
 						<div class="flex flex-wrap items-center gap-4">
 							<h2 class="text-fg flex-1 font-semibold">{g('Birinci onay')}</h2>
 							{#if can(access, RESOURCE, 'update')}
-								<button type="button" class="slc-btn-outline h-9 px-3" disabled={data.blockers.length > 0 || work.busy} onclick={approve}>
+								<button type="button" class="slc-btn-outline h-9 px-3" disabled={data.blockers.length > 0 || !data.fullScope || work.busy} onclick={approve}>
 									<Icon name="check" size={16} />{g('Onaya gönder')}
 								</button>
 							{/if}
 						</div>
+						{#if !data.fullScope}<p class="text-warning-text mt-1">{g('Onay için veri kapsamınız "Bütün veriler" olmalı.')}</p>{/if}
 						{#if data.blockers.length}
 							<p class="text-fg-muted mt-1">{g('Onaya göndermeden önce giderilmesi gerekenler:')}</p>
 							<ul class="mt-1 list-disc pl-5">

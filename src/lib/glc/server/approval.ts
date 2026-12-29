@@ -1,7 +1,7 @@
 import { and, count, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { followingYears } from '../sheets/types.js';
 import { currentUserId, writeAudit, type Transaction } from './audit.js';
-import { UserError, type VersionInfo } from './context.js';
+import { getScope, requireFullScope, UserError, type VersionInfo } from './context.js';
 import { db } from './db/index.js';
 import { budgetCodes, budgetPeriods, calcRuns, entries, inflationRates, resultItems, scenarios, versions } from './db/schema.js';
 import { getSettings } from './settings.js';
@@ -62,6 +62,7 @@ export async function blockersOf(tx: Transaction | typeof db, version: VersionIn
 /** Birinci onay: hazırlayan onaylar, girdiler kilitlenir */
 export async function prepareVersion(version: VersionInfo): Promise<void> {
 	const userId = currentUserId();
+	requireFullScope(await getScope(userId));
 	await db.transaction(async (tx) => {
 		const [before] = await tx.select().from(versions).where(eq(versions.id, version.id)).for('update');
 		if (before?.status !== 'draft') throw new UserError('Yalnızca taslak versiyon onaya gönderilir.');
@@ -79,6 +80,7 @@ export async function prepareVersion(version: VersionInfo): Promise<void> {
 /** İkinci onay: versiyon kalıcı olarak kilitlenir, dönemin yayındaki eski versiyonu arşive geçer */
 export async function publishVersion(id: number): Promise<void> {
 	const userId = currentUserId();
+	requireFullScope(await getScope(userId));
 	await db.transaction(async (tx) => {
 		// Aynı dönemde iki yayın aynı anda verilmesin
 		await tx.execute(sql`select pg_advisory_xact_lock(hashtext('glc.publish'))`);
@@ -102,6 +104,7 @@ export async function publishVersion(id: number): Promise<void> {
 
 /** Yayın onayı verilmedi: versiyon gerekçesiyle taslağa döner */
 export async function rejectVersion(id: number, reason: string): Promise<void> {
+	requireFullScope(await getScope(currentUserId()));
 	await db.transaction(async (tx) => {
 		const before = await lockPrepared(tx, id);
 		const [after] = await tx.update(versions).set({ status: 'draft', rejectReason: reason, preparedBy: null, preparedAt: null }).where(eq(versions.id, id)).returning();
@@ -117,7 +120,8 @@ async function lockPrepared(tx: Transaction, id: number) {
 
 /** Onay ekranı: yayın onayı bekleyenler ve sonuçlanmış versiyonlar */
 export async function approvalList() {
-	const [rows, settings] = await Promise.all([
+	const me = currentUserId();
+	const [rows, settings, scope] = await Promise.all([
 		db
 			.select({
 				id: versions.id,
@@ -136,14 +140,14 @@ export async function approvalList() {
 			.innerJoin(budgetPeriods, eq(budgetPeriods.id, scenarios.periodId))
 			.where(ne(versions.status, 'draft'))
 			.orderBy(desc(budgetPeriods.lastMonth), desc(versions.preparedAt)),
-		getSettings()
+		getSettings(),
+		getScope(me)
 	]);
-	const me = currentUserId();
 	return rows.map(({ preparedBy, preparedAt, publishedAt, ...r }) => ({
 		...r,
 		preparedAt: preparedAt?.toISOString() ?? null,
 		publishedAt: publishedAt?.toISOString() ?? null,
-		/** Birinci onayı bu kullanıcı verdi ve iki onayı farklı kişiler vermeli */
-		blocked: settings.separateApprovers && preparedBy === me
+		/** scope: kullanıcı bütün verileri görmüyor; same: birinci onayı kendisi verdi ve iki onayı farklı kişiler vermeli */
+		blocked: !scope.all ? ('scope' as const) : settings.separateApprovers && preparedBy === me ? ('same' as const) : null
 	}));
 }

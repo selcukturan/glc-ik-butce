@@ -22,11 +22,18 @@ const SLICE_MS = 40;
 const WARNING_LIMIT = 5_000;
 
 export async function startCalculation(version: VersionInfo): Promise<void> {
-	if (version.status !== 'draft') throw new UserError('Yalnızca taslak versiyon hesaplanır.');
 	await failLost(version.id);
-	const [run] = await db.insert(calcRuns).values({ versionId: version.id, status: 'running', userId: currentUserId() }).onConflictDoNothing().returning();
-	if (!run) throw new UserError('Bu versiyonun hesabı zaten çalışıyor.');
-	running.add(run.id);
+	const userId = currentUserId();
+	// Onayla aynı satır kilitlenir: ya hesap başlar ve onay bekletilir ya da versiyon kilitlenir ve hesap başlamaz
+	const run = await db.transaction(async (tx) => {
+		const [current] = await tx.select({ status: versions.status }).from(versions).where(eq(versions.id, version.id)).for('update');
+		if (current?.status !== 'draft') throw new UserError('Yalnızca taslak versiyon hesaplanır.');
+		const [row] = await tx.insert(calcRuns).values({ versionId: version.id, status: 'running', userId }).onConflictDoNothing().returning();
+		if (!row) throw new UserError('Bu versiyonun hesabı zaten çalışıyor.');
+		// Kayıt görünür olmadan işaretlenir: araya giren istek hesabı yarım kalmış saymasın
+		running.add(row.id);
+		return row;
+	});
 	void execute(run.id, version).finally(() => running.delete(run.id));
 }
 

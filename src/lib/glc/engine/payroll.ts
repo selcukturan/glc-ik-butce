@@ -149,7 +149,8 @@ export function calcMonth(t: Totals, c: MonthContext, inc: Incentives = {}): Mon
 		// Ücretin brüt asgari ücretin 40 katını aşan kısmı teşvik dışıdır
 		const cap = legal.minWage * 40;
 		const share = t.gross > cap ? mulDiv(d.tax, cap, t.gross) : d.tax;
-		incentives.rd_tax = mulDiv(share, (inc.rdTax * inc.rdTime) / 1_000_000, 1_000_000);
+		// İki oran tek bölmede uygulanır: ara yuvarlama kuruş kaydırır
+		incentives.rd_tax = mulDiv(share, inc.rdTax * inc.rdTime, 1_000_000_000_000);
 	}
 	if (inc.rdTime && inc.rdStamp && d.stamp > 0) incentives.rd_stamp = rate(rate(d.stamp, inc.rdStamp), inc.rdTime);
 

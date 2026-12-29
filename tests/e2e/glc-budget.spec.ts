@@ -10,7 +10,7 @@ const STAMP = Date.now().toString(36);
 const TAG = ` ${STAMP}`;
 const PERIOD_NAME = `Test bütçesi${TAG}`;
 const PERIOD = { firstMonth: SAMPLE_PERIOD.firstMonth, lastMonth: SAMPLE_PERIOD.lastMonth };
-const ROLES = { preparer: 'Bütçe hazırlayan', approver: 'Yayın onaylayan', reader: 'Rapor kullanıcısı' };
+const ROLES = { preparer: 'Bütçe hazırlayan', limited: 'Bütçe hazırlayan', approver: 'Yayın onaylayan', reader: 'Rapor kullanıcısı' };
 type Who = 'admin' | keyof typeof ROLES;
 
 const ids: Partial<Record<Who, string>> = {};
@@ -27,13 +27,21 @@ const versionsOf = () =>
 		[PERIOD_NAME]
 	);
 
+const APPROVAL_SCOPE = 'Onay için veri kapsamınız "Bütün veriler" olmalı.';
+const companyLike = async (name: string) => (await rows<{ id: string; name: string }>('select id, name from companies where name like $1', [`${name}%${TAG}`]))[0];
+/** Kapsamı ekrandan geçmeden değiştirir: açık sayfadaki düğme eskiyken sunucunun denetimi sınanır */
+const forceScope = async (who: Who, scope: { company?: string } | null) => {
+	await rows('delete from user_scopes where user_id = $1', [ids[who]]);
+	if (scope) await rows('insert into user_scopes (user_id, company_id) values ($1, $2)', [ids[who], scope.company ?? null]);
+};
+
 test.describe.configure({ mode: 'serial', timeout: 120_000 });
 test.use({ actionTimeout: 15_000 });
 
 test.beforeAll(async () => {
 	await superuserLogin();
 	ids.admin = await createUser(email('admin'), `Yönetici${TAG}`, await roleOf('admin'));
-	for (const who of ['preparer', 'approver', 'reader'] as const) ids[who] = await createUser(email(who), `${ROLES[who]}${TAG}`, await roleByLabel(ROLES[who]));
+	for (const who of ['preparer', 'limited', 'approver', 'reader'] as const) ids[who] = await createUser(email(who), `${ROLES[who]}${TAG}`, await roleByLabel(ROLES[who]));
 });
 test.afterAll(async () => {
 	for (const page of Object.values(pages)) await page.context().close();
@@ -147,10 +155,117 @@ test('hatalı dosyanın hiçbir satırı kaydedilmez, hata satırıyla gösteril
 	await expect.poll(() => count('entries', v.id)).toBe(before);
 });
 
+test('kapsam çekmecesi yenilenince dolu açılır; sınırlı kullanıcı başka şirketin fazla mesai ağırlığını görmez', async ({ browser }) => {
+	const [v] = await versionsOf();
+	const mine = await companyLike('Örnek Lojistik');
+	const admin = await as(browser, 'admin');
+	await admin.goto(urlOf('butce.yonetim.kapsam'));
+	const row = admin
+		.getByTestId('scopes')
+		.getByRole('row')
+		.filter({ hasText: email('limited') });
+	await row.getByRole('button', { name: 'Değiştir' }).click();
+	await dialog(admin).getByRole('combobox', { name: 'Şirketler' }).click();
+	await admin.getByRole('option', { name: mine.name }).click();
+	await admin.keyboard.press('Escape');
+	await dialog(admin).getByRole('button', { name: 'Kaydet' }).click();
+	await expect(row).toContainText(mine.name);
+	await row.getByRole('button', { name: 'Değiştir' }).click();
+	await expect(dialog(admin)).toBeVisible();
+	await admin.reload();
+	await expect(dialog(admin).getByRole('combobox', { name: 'Şirketler' })).toContainText(mine.name);
+	await dialog(admin).getByRole('button', { name: 'Kaydet' }).click();
+	await expect(dialog(admin)).toHaveCount(0);
+	expect(await rows('select company_id from user_scopes where user_id = $1', [ids.limited])).toEqual([{ company_id: mine.id }]);
+
+	// Biri kapsamda, biri dışarıda iki kişi ve bütün versiyonun olan bir görev ağırlığı
+	const [inside] = await rows<{ code: string }>('select code from persons where version_id = $1 and company_id = $2 order by code limit 1', [v.id, mine.id]);
+	const [outside] = await rows<{ code: string }>('select code from persons where version_id = $1 and company_id <> $2 order by code limit 1', [v.id, mine.id]);
+	const [job] = await rows<{ name: string }>('select j.name from persons p join jobs j on j.id = p.job_id where p.version_id = $1 limit 1', [v.id]);
+	const preparer = await as(browser, 'preparer');
+	await uploadSheets(preparer, 'butce.hesap.mesai', PERIOD, {
+		weights: [
+			{ personId: inside.code, value: 1.5 },
+			{ personId: outside.code, value: 2 },
+			{ jobId: job.name, value: 1.2 }
+		]
+	});
+
+	const limited = await as(browser, 'limited');
+	await limited.goto(urlOf('butce.yonetim.donem'));
+	await limited.getByTestId('period').filter({ hasText: PERIOD_NAME }).getByRole('button', { name: 'Seç', exact: true }).click();
+	await expect(limited.getByTestId('period').filter({ hasText: PERIOD_NAME })).toContainText('Seçili');
+	await limited.goto(urlOf('butce.hesap.mesai'));
+	await limited.getByRole('tab', { name: 'Ağırlıklar' }).click();
+	const grid = limited.getByRole('grid');
+	await expect(grid).toContainText(inside.code);
+	await expect(grid).toContainText(job.name);
+	await expect(grid).not.toContainText('?');
+	await pickFile(limited, 'butce.hesap.mesai', PERIOD, { weights: [{ personId: outside.code, value: 3 }] });
+	await expect(limited.getByTestId('upload-errors')).toContainText(`Tanımlı değil: ${outside.code}`);
+	expect(await count('overtime_weights', v.id)).toBe(3);
+	await rows('delete from overtime_weights where version_id = $1', [v.id]);
+});
+
+test('ödeme girişinde maliyet merkezi seçilen şirketin olmalı', async ({ browser }) => {
+	const page = await as(browser, 'preparer');
+	const mine = await companyLike('Örnek Lojistik');
+	const [other] = await rows<{ code: string; company: string }>(
+		'select c.code, x.name as company from cost_centers c join companies x on x.id = c.company_id where x.name like $1 and x.id <> $2 limit 1',
+		[`%${TAG}`, mine.id]
+	);
+	await page.goto(urlOf('butce.hesap.ek'));
+	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toBeVisible();
+	const row = { paymentTypeId: 'Bayram ve izin harçlığı', companyId: mine.name, method: 'Kişi bazında', net: 'Net', m202802: 100 };
+	await pickFile(page, 'butce.hesap.ek', PERIOD, { extra: [{ ...row, costCenterId: `${other.code} | ${other.company}` }] });
+	await expect(page.getByTestId('upload-errors')).toContainText('Maliyet merkezi bu şirkette tanımlı değil.');
+});
+
+test('dönem çekmecesi yenilenince dolu açılır', async ({ browser }) => {
+	const page = await as(browser, 'preparer');
+	await page.goto(urlOf('butce.yonetim.donem'));
+	await page.getByTestId('period').filter({ hasText: PERIOD_NAME }).getByRole('button', { name: 'Güncelle' }).click();
+	await expect(dialog(page)).toBeVisible();
+	await page.reload();
+	await expect(dialog(page).getByLabel('Ad')).toHaveValue(PERIOD_NAME);
+	await expect(dialog(page).getByLabel('Son hesaplama ayı')).toHaveValue('12.2028');
+});
+
+test('onayla aynı anda başlatılan hesap, kilitlenen versiyonu hesaplamaz', async ({ browser }) => {
+	const page = await as(browser, 'preparer');
+	const [v] = await versionsOf();
+	await page.goto(urlOf('butce.hesap.hesaplama'));
+	const button = page.getByRole('button', { name: 'Hesapla', exact: true });
+	await expect(button).toBeEnabled();
+	const client = await db.connect();
+	try {
+		await client.query('begin');
+		await client.query(`update versions set status = 'prepared' where id = $1`, [v.id]);
+		await button.click();
+		// Sunucunun isteği satır kilidinde bekler, onay ondan önce tamamlanır
+		await expect
+			.poll(async () => (await client.query(`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`)).rowCount)
+			.toBeGreaterThan(0);
+		await client.query('commit');
+	} finally {
+		await client.query('rollback');
+		client.release();
+	}
+	await expect(page.getByText('Yalnızca taslak versiyon hesaplanır.').first()).toBeVisible();
+	expect(await count('calc_runs', v.id)).toBe(0);
+	await rows(`update versions set status = 'draft' where id = $1`, [v.id]);
+});
+
 const calculate = async (page: Page) => {
 	await page.goto(urlOf('butce.hesap.hesaplama'));
+	const [v] = await versionsOf();
+	const done = async () => (await rows(`select 1 from calc_runs where version_id = $1 and status = 'done'`, [v.id])).length;
+	const before = await done();
 	await page.getByRole('button', { name: 'Hesapla', exact: true }).click();
-	await expect(page.getByTestId('calc')).toContainText('Hesap güncel', { timeout: 60_000 });
+	// Ekranda önceki hesabın yazısı durabilir: yenisinin bittiği kayıttan anlaşılır
+	await expect.poll(done, { timeout: 60_000 }).toBe(before + 1);
+	await expect(page.getByRole('button', { name: 'Hesapla', exact: true })).toBeEnabled();
+	await expect(page.getByTestId('calc')).toContainText('Hesap güncel');
 	await expect(page.getByTestId('calc')).not.toContainText('Hesap güncel değil');
 };
 const submit = async (page: Page) => {
@@ -177,6 +292,25 @@ test('hesaplanır; girdi değişince eskir ve onaya gönderilemez; özet satırl
 	await expect(page.getByTestId('blockers')).toContainText('Hesaptan sonra girdi değişti');
 	await expect(page.getByRole('button', { name: 'Onaya gönder' })).toBeDisabled();
 	await calculate(page);
+
+	// Kapsamı daralan hazırlayan hesaplar ama onaya gönderemez; hiç kapsamı kalmayan hesaplayamaz
+	const mine = await companyLike('Örnek Lojistik');
+	await expect(page.getByRole('button', { name: 'Onaya gönder' })).toBeEnabled();
+	await forceScope('preparer', { company: mine.id });
+	await page.getByRole('button', { name: 'Onaya gönder' }).click();
+	await dialog(page).getByRole('button', { name: 'Onaya gönder' }).click();
+	await expect(page.getByText(APPROVAL_SCOPE).first()).toBeVisible();
+	expect((await versionsOf())[0].status).toBe('draft');
+	await calculate(page);
+	await expect(page.getByTestId('blockers')).toContainText(APPROVAL_SCOPE);
+	await expect(page.getByRole('button', { name: 'Onaya gönder' })).toBeDisabled();
+	await forceScope('preparer', null);
+	const runs = await count('calc_runs', v.id);
+	await page.getByRole('button', { name: 'Hesapla', exact: true }).click();
+	await expect(page.getByText('Veri kapsamınız yok').first()).toBeVisible();
+	expect(await count('calc_runs', v.id)).toBe(runs);
+	await forceScope('preparer', {});
+	await page.reload();
 	await submit(page);
 });
 
@@ -184,6 +318,24 @@ test('onaylayan geri gönderir, sonra yayına alır; yayındaki versiyon değiş
 	const approver = await as(browser, 'approver');
 	const waiting = approver.getByTestId('waiting').filter({ hasText: PERIOD_NAME });
 	await approver.goto(urlOf('butce.yonetim.onay'));
+	await expect(waiting).toBeVisible();
+	// Bütün verileri görmeyen ne yayına alabilir ne geri gönderebilir
+	await forceScope('approver', { company: (await companyLike('Örnek Lojistik')).id });
+	await waiting.getByRole('button', { name: 'Yayına al' }).click();
+	await dialog(approver).getByRole('button', { name: 'Yayına al' }).click();
+	await expect(approver.getByText(APPROVAL_SCOPE).first()).toBeVisible();
+	await waiting.getByRole('button', { name: 'Geri gönder' }).click();
+	await dialog(approver).getByLabel('Gerekçe').fill('Yetkisiz deneme');
+	const rejected = approver.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/_app/remote/'));
+	await dialog(approver).getByRole('button', { name: 'Geri gönder' }).click();
+	expect(await (await rejected).text()).toContain('Onay için veri kapsamınız');
+	expect((await versionsOf())[0].status).toBe('prepared');
+	await approver.reload();
+	await expect(waiting).toContainText(APPROVAL_SCOPE);
+	await expect(waiting.getByRole('button', { name: 'Yayına al' })).toBeDisabled();
+	await expect(waiting.getByRole('button', { name: 'Geri gönder' })).toBeDisabled();
+	await forceScope('approver', {});
+	await approver.reload();
 	await waiting.getByRole('button', { name: 'Geri gönder' }).click();
 	await dialog(approver).getByLabel('Gerekçe').fill('Prim tutarı gözden geçirilsin');
 	await dialog(approver).getByRole('button', { name: 'Geri gönder' }).click();

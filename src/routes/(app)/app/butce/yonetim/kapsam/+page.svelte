@@ -21,9 +21,10 @@
 	const data = $derived(query.current);
 	const user = $derived(data?.users.find((u) => u.id === drawer.id));
 
-	let all = $state(false);
-	let companies = $state<string[]>([]);
-	let centers = $state<string[]>([]);
+	// Çekmece yenilemeyle ya da bağlantıyla da açılır: alanlar düğmeden değil, açık olan kullanıcıdan dolar
+	let all = $derived(user?.scope?.all ?? false);
+	let companies = $derived(user?.scope?.companies ?? []);
+	let centers = $derived((user?.scope?.costCenters ?? []).map(String));
 	let search = $state('');
 
 	const companyNames = $derived(new Map(data?.companies.map((c) => [c.id, c.name])));
@@ -32,12 +33,6 @@
 		!s ? g('Hiçbir veri') : s.all ? g('Bütün veriler') : [...s.companies.map((c) => companyNames.get(c)), ...s.costCenters.map((c) => centerNames.get(c))].join(', ');
 	const users = $derived((data?.users ?? []).filter((u) => `${u.name} ${u.email} ${u.roles}`.toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr'))));
 
-	const open = (u: NonNullable<typeof data>['users'][number]) => {
-		all = u.scope?.all ?? false;
-		companies = [...(u.scope?.companies ?? [])];
-		centers = (u.scope?.costCenters ?? []).map(String);
-		drawer.show('update', u.id);
-	};
 	const save = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const scope = { userId: drawer.id, all, companies: all ? [] : companies, costCenters: all ? [] : centers.map(Number) };
@@ -116,7 +111,7 @@
 									<td class={['px-2', !u.scope && 'text-fg-subtle']}>{summary(u.scope)}</td>
 									<td class="px-4 text-right">
 										{#if u.self}<span class="text-fg-subtle">{g('Kendiniz')}</span>
-										{:else if editable}<button type="button" class="slc-btn-outline h-8 px-2" onclick={() => open(u)}>{g('Değiştir')}</button>{/if}
+										{:else if editable}<button type="button" class="slc-btn-outline h-8 px-2" onclick={() => drawer.show('update', u.id)}>{g('Değiştir')}</button>{/if}
 									</td>
 								</tr>
 							{/each}

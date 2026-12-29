@@ -5,7 +5,7 @@ import { requirePermission } from '#lib/server/acl.js';
 import { approvalList, blockersOf, prepareVersion, publishVersion, rejectVersion } from '../server/approval.js';
 import { lastRun, startCalculation } from '../server/calc.js';
 import { writeAudit } from '../server/audit.js';
-import { getContext, lockDraft, personFilter, requireVersion } from '../server/context.js';
+import { getContext, hasScope, lockDraft, personFilter, requireVersion, UserError, type Context } from '../server/context.js';
 import { db } from '../server/db/index.js';
 import { entries, paymentTypes, persons, resultSummary, versions } from '../server/db/schema.js';
 import { guard } from '../server/guard.js';
@@ -13,6 +13,12 @@ import { guard } from '../server/guard.js';
 const RESOURCE = 'butce.hesap.hesaplama';
 const APPROVAL = 'butce.yonetim.onay';
 const id = v.pipe(v.number(), v.integer());
+
+/** Hesaplayan her veriyi görmek zorunda değildir ama hiç kapsamı olmayan başlatamaz */
+function workVersion(ctx: Context) {
+	if (!hasScope(ctx.scope)) throw new UserError('Veri kapsamınız yok');
+	return requireVersion(ctx);
+}
 
 export const getCalculation = query(async () => {
 	await requirePermission(RESOURCE, 'list'); // 🔒
@@ -54,6 +60,8 @@ export const getCalculation = query(async () => {
 			}));
 		return {
 			version,
+			hasScope: hasScope(ctx.scope),
+			fullScope: ctx.scope.all,
 			people,
 			blockers,
 			totals,
@@ -65,7 +73,7 @@ export const getCalculation = query(async () => {
 
 export const calculate = command(async () => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
-	await guard(async () => startCalculation(requireVersion(await getContext())));
+	await guard(async () => startCalculation(workVersion(await getContext())));
 	await getCalculation().refresh();
 });
 
@@ -73,7 +81,7 @@ export const calculate = command(async () => {
 export const limitOvertime = command(v.boolean(), async (value) => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
 	await guard(async () => {
-		const version = requireVersion(await getContext());
+		const version = workVersion(await getContext());
 		await db.transaction(async (tx) => {
 			await lockDraft(tx, version.id);
 			const [after] = await tx.update(versions).set({ limitYearlyOvertime: value }).where(eq(versions.id, version.id)).returning();

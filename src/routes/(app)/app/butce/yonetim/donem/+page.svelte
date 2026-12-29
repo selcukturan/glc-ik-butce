@@ -30,31 +30,21 @@
 		periods.flatMap((p) => p.scenarios.flatMap((s) => s.versions.map((v) => ({ value: String(v.id), label: `${p.name} / ${s.name} / v${v.no}`, scenarioId: s.id }))))
 	);
 
-	// Form alanları; çekmece açılırken doldurulur
-	let name = $state('');
-	let lastPayroll = $state('');
-	let first = $state('');
-	let last = $state('');
-	let copyFrom = $state('');
+	// Çekmece yenilemeyle ya da bağlantıyla da açılır: alanlar düğmeden değil, açık olan kayıttan dolar
+	const year = new Date().getFullYear();
+	const period = $derived(drawer.cmd === 'period' ? periods.find((p) => String(p.id) === drawer.id) : undefined);
+	let name = $derived(drawer.cmd === 'period' ? (period?.name ?? String(year + 1)) : '');
+	let lastPayroll = $derived(monthLabel(period?.lastPayrollMonth ?? year * 100 + 8));
+	let first = $derived(monthLabel(period?.firstMonth ?? year * 100 + 9));
+	let last = $derived(monthLabel(period?.lastMonth ?? (year + 1) * 100 + 12));
+	// Yeni versiyon, senaryonun son versiyonundan kopyalanır
+	let copyFrom = $derived((drawer.cmd === 'version' && versions.find((v) => String(v.scenarioId) === drawer.id)?.value) || '');
 	const gap = $derived.by(() => {
 		const a = parseMonth(lastPayroll);
 		const b = parseMonth(first);
 		return a !== null && b !== null && a < b && addMonths(a, 1) !== b;
 	});
 
-	const openPeriod = (p?: (typeof periods)[number]) => {
-		const year = new Date().getFullYear();
-		name = p?.name ?? String(year + 1);
-		lastPayroll = monthLabel(p?.lastPayrollMonth ?? year * 100 + 8);
-		first = monthLabel(p?.firstMonth ?? year * 100 + 9);
-		last = monthLabel(p?.lastMonth ?? (year + 1) * 100 + 12);
-		drawer.show('period', p ? String(p.id) : '');
-	};
-	const openCopy = (cmd: 'scenario' | 'version', id: number, from: string) => {
-		name = '';
-		copyFrom = from;
-		drawer.show(cmd, String(id));
-	};
 	const submit = async (e: SubmitEvent) => {
 		e.preventDefault();
 		const id = Number(drawer.id);
@@ -88,7 +78,9 @@
 <Page>
 	<Page.Header>
 		<Page.Header.Title description={g('Senaryo ve versiyon burada açılır. Seçtiğiniz versiyon bütün ekranlarda geçerlidir.')}>
-			{#if allow.create}<button type="button" class="slc-btn-primary h-9 px-3" onclick={() => openPeriod()}><Icon name="plus" size={16} />{g('Yeni dönem')}</button>{/if}
+			{#if allow.create}<button type="button" class="slc-btn-primary h-9 px-3" onclick={() => drawer.show('period')}>
+					<Icon name="plus" size={16} />{g('Yeni dönem')}
+				</button>{/if}
 		</Page.Header.Title>
 	</Page.Header>
 	<Page.Main>
@@ -132,10 +124,10 @@
 								{g('Son bordro {a}, hesaplama {b} ile {c} arası', { a: monthLabel(p.lastPayrollMonth), b: monthLabel(p.firstMonth), c: monthLabel(p.lastMonth) })}
 							</p>
 							<div class="ml-auto flex gap-2">
-								{#if allow.update}<button type="button" class="slc-btn-ghost h-8 px-2" onclick={() => openPeriod(p)}>
+								{#if allow.update}<button type="button" class="slc-btn-ghost h-8 px-2" onclick={() => drawer.show('period', String(p.id))}>
 										<Icon name="update" size={16} />{t('update')}
 									</button>{/if}
-								{#if allow.create}<button type="button" class="slc-btn-outline h-8 px-2" onclick={() => openCopy('scenario', p.id, '')}>
+								{#if allow.create}<button type="button" class="slc-btn-outline h-8 px-2" onclick={() => drawer.show('scenario', String(p.id))}>
 										<Icon name="plus" size={16} />{g('Senaryo')}
 									</button>{/if}
 							</div>
@@ -145,7 +137,7 @@
 								<div class="flex items-center gap-2">
 									<h3 class="text-fg font-medium">{s.name}</h3>
 									{#if allow.create}
-										<button type="button" class="slc-btn-ghost h-7 px-2 text-sm" onclick={() => openCopy('version', s.id, String(s.versions[0]?.id ?? ''))}>
+										<button type="button" class="slc-btn-ghost h-7 px-2 text-sm" onclick={() => drawer.show('version', String(s.id))}>
 											<Icon name="plus" size={14} />{g('Versiyon')}
 										</button>
 									{/if}

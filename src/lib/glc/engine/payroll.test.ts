@@ -67,3 +67,20 @@ describe('onaylı senaryoların aylık bordrosu, kuruşu kuruşuna', () => {
 		expect(got).toEqual(want);
 	});
 });
+
+describe('Ar-Ge gelir vergisi teşviki', () => {
+	it('iki oran ara yuvarlama olmadan uygulanır', () => {
+		const rates = LEGAL_2026.sgk[FULL_TIME];
+		for (let n = 0; n < 2_000; n++) {
+			const gross = 5_000_000 + n * 7_919;
+			const rdTime = 333_333 + n * 331;
+			const r = calcMonth(
+				{ gross, sgk: gross, tax: gross, stamp: gross, carryable: 0 },
+				{ month: 202601, legal: LEGAL_2026, rates, sgkDays: 30, previousTaxBase: 0, carry1: 0, carry2: 0, taxDeduction: 0 },
+				{ rdTime, rdTax: 950_000 }
+			);
+			const exact = (2n * BigInt(r.tax) * 950_000n * BigInt(rdTime) + 10n ** 12n) / (2n * 10n ** 12n);
+			expect(r.incentives.rd_tax).toBe(Number(exact));
+		}
+	});
+});

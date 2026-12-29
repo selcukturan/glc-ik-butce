@@ -74,12 +74,15 @@
 						<div class="min-w-0 flex-1">
 							<h2 class="text-fg text-base font-semibold">{label(r)}</h2>
 							<p class="text-fg-muted">{g('Birinci onay: {date}', { date: date(r.preparedAt) })}{r.note ? ` · ${r.note}` : ''}</p>
-							{#if r.blocked}<p class="text-warning-text">{g('Birinci onayı siz verdiniz; yayın onayını başka biri vermeli.')}</p>{/if}
+							{#if r.blocked === 'scope'}<p class="text-warning-text">{g('Onay için veri kapsamınız "Bütün veriler" olmalı.')}</p>
+							{:else if r.blocked}<p class="text-warning-text">{g('Birinci onayı siz verdiniz; yayın onayını başka biri vermeli.')}</p>{/if}
 						</div>
 						{@render reportLink(r.id)}
 						{#if editable}
-							<button type="button" class="slc-btn-outline h-9 px-3" disabled={work.busy} onclick={() => openReject(r.id)}>{g('Geri gönder')}</button>
-							<button type="button" class="slc-btn-primary h-9 px-3" disabled={work.busy || r.blocked} onclick={() => approve(r)}>{g('Yayına al')}</button>
+							<button type="button" class="slc-btn-outline h-9 px-3" disabled={work.busy || r.blocked === 'scope'} onclick={() => openReject(r.id)}>
+								{g('Geri gönder')}
+							</button>
+							<button type="button" class="slc-btn-primary h-9 px-3" disabled={work.busy || r.blocked !== null} onclick={() => approve(r)}>{g('Yayına al')}</button>
 						{/if}
 					</section>
 				{/each}

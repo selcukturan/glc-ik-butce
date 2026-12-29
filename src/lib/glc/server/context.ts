@@ -59,6 +59,11 @@ export async function getScope(userId: string): Promise<DataScope> {
 
 export const hasScope = (s: DataScope) => s.all || s.companies.length > 0 || s.costCenters.length > 0;
 
+/** Onay bütün kurumun bütçesini kilitler ya da açar: göremediği veriyi kimse onaylayamaz */
+export function requireFullScope(scope: DataScope): void {
+	if (!scope.all) throw new UserError('Onay için veri kapsamınız "Bütün veriler" olmalı.');
+}
+
 const versionQuery = () =>
 	db
 		.select({

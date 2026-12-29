@@ -13,7 +13,7 @@ Uygulamanın kendi notları. Altyapının notları: [CHANGELOG.tr.md](CHANGELOG.
 - Uygulamaya özel ana sayfa metinleri, logo, favicon ve paylaşım görselleri.
 - **Dönem, senaryo, versiyon** ve iki adımlı onay; geri gönderme gerekçesiyle.
 - **Raporlar:** aylık özet, 5 yıllık plan, kişi bazlı, versiyon karşılaştırma ve aktarım dosyası.
-- **Veri kapsamı:** kullanıcı yalnızca verilen şirket ve maliyet merkezlerini görür; kimse kendi kapsamını değiştiremez.
+- **Veri kapsamı:** kullanıcı yalnızca verilen şirket ve maliyet merkezlerini görür; kimse kendi kapsamını değiştiremez. Onay adımları bütün verileri gören kullanıcı ister.
 - **Değişiklik ve indirme kaydı**; saklama süresi dolan versiyonların kişilerden arındırılması.
 - **Başlangıç setleri**, 2026 ve 2027 yasal tutar paketleri, uydurma örnek veri.
 - **Türkçe ve İngilizce** arayüz.

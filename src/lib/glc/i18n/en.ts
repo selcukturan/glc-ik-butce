@@ -14,6 +14,7 @@ export const EN: Record<string, string> = {
 	'Hazırlayan, "Hesaplama" ekranından versiyonu onaya gönderir.': 'The preparer submits the version from the "Calculation" screen.',
 	'Birinci onay: {date}': 'First approval: {date}',
 	'Birinci onayı siz verdiniz; yayın onayını başka biri vermeli.': 'You gave the first approval; someone else must approve publishing.',
+	'Onay için veri kapsamınız "Bütün veriler" olmalı.': 'Approval requires your data scope to be "All data".',
 	'Geri gönder': 'Send back',
 	'Yayın ve arşiv': 'Published and archived',
 	Gerekçe: 'Reason',

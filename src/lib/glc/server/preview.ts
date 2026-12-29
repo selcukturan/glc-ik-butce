@@ -28,7 +28,7 @@ export async function previewRow(screen: ScreenStore, args: RowArgs): Promise<Pr
 	const { store, ctx, errors, values } = await checkRow(screen, args);
 	if (errors.length) return { errors };
 	if (store.table !== entries) throw new UserError('Bu sayfada dağılım yok.');
-	const data = await loadEngine(db, requireVersion(ctx));
+	const data = await loadEngine(db, requireVersion(ctx), false);
 	const row = { ...EMPTY, ...store.constants, ...values, id: args.id === null ? UNSAVED : Number(args.id) } as typeof entries.$inferSelect;
 	const result = previewEntry(data.input, toEngineEntry(row));
 	if (!result) return { errors: [{ column: '', message: 'Giriş, hesaplanan aylara tutar yazmıyor.' }] };

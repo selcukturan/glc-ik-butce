@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns, inArray, type SQL } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, isNull, or, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import * as v from 'valibot';
 import {
@@ -142,7 +142,9 @@ function personScopeOf(table: Store['table'], ctx: Context): SQL | undefined {
 	if (!filter) return undefined;
 	const { persons } = schema;
 	const column = (getTableColumns(table as PgTable) as Record<string, PgColumn>).personId ?? table.id;
-	return inArray(column, db.select({ id: persons.id }).from(persons).where(filter));
+	const visible = inArray(column, db.select({ id: persons.id }).from(persons).where(filter));
+	// Kişisi boş olabilen tabloda (fazla mesai ağırlıkları) göreve yazılan satır bütün versiyonundur, herkese görünür
+	return column.notNull ? visible : or(isNull(column), visible);
 }
 
 function toCells(store: Store, columns: Column[], record: DbRow, refs: Refs, ctx: Context): ListedRow {

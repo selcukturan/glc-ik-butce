@@ -65,13 +65,18 @@ export async function nextTempCode(memo: Map<string, unknown>, versionId: number
 	return `YENI-${String(++last.n).padStart(4, '0')}`;
 }
 
+const companyOfOrganization = (memo: Map<string, unknown>) =>
+	cached(memo, 'orgs', async () => new Map((await db.select().from(organizations)).map((o) => [o.id, o.companyId])));
+const companyOfCenter = (memo: Map<string, unknown>) =>
+	cached(memo, 'centers', async () => new Map((await db.select().from(costCenters)).map((c) => [c.id, c.companyId])));
+
 export async function checkPerson(values: Values, { ctx, memo, existing }: PrepareArgs): Promise<RowError[]> {
 	const errors: RowError[] = [];
 	const add = (column: string, message: string) => errors.push({ column, message });
 	const [jobType, orgs, centers] = await Promise.all([
 		cached(memo, 'jobType', async () => new Map((await db.select().from(jobs)).map((j) => [j.id, j.jobTypeId]))),
-		cached(memo, 'orgs', async () => new Map((await db.select().from(organizations)).map((o) => [o.id, o.companyId]))),
-		cached(memo, 'centers', async () => new Map((await db.select().from(costCenters)).map((c) => [c.id, c.companyId])))
+		companyOfOrganization(memo),
+		companyOfCenter(memo)
 	]);
 	values.jobTypeId ??= jobType.get(values.jobId);
 	values.partRatio ??= existing?.partRatio ?? FULL;
@@ -315,13 +320,20 @@ export const INFLATION_STORE = screenStore(INFLATION_SCREEN, {
 
 const SCOPE_KEYS = ['personId', 'companyId', 'organizationId', 'costCenterId', 'classId', 'jobId', 'jobTypeId'];
 
-function checkScope(values: Values, ctx: Context): RowError[] {
+async function checkScope(values: Values, { ctx, memo }: PrepareArgs): Promise<RowError[]> {
 	const used = SCOPE_KEYS.filter((k) => values[k] != null);
 	if (used.length === 0) return [{ column: 'companyId', message: 'En az bir kapsam sütunu doldurulmalı.' }];
 	if (values.personId != null) {
 		if (used.length > 1) return [{ column: 'personId', message: 'Sicil no, diğer kapsam sütunlarıyla birlikte kullanılmaz.' }];
 		return [];
 	}
+	// Şirketi uymayan satır hiç kimseyle eşleşmez
+	const organization = values.organizationId == null ? undefined : (await companyOfOrganization(memo)).get(values.organizationId);
+	const center = values.costCenterId == null ? undefined : (await companyOfCenter(memo)).get(values.costCenterId);
+	const company = values.companyId ?? organization;
+	if (values.companyId != null && organization !== undefined && organization !== company)
+		return [{ column: 'organizationId', message: 'Organizasyon bu şirkette tanımlı değil.' }];
+	if (company !== undefined && center !== undefined && center !== company) return [{ column: 'costCenterId', message: 'Maliyet merkezi bu şirkette tanımlı değil.' }];
 	const s = ctx.scope;
 	if (s.all || s.companies.includes(values.companyId) || s.costCenters.includes(values.costCenterId)) return [];
 	return [{ column: 'companyId', message: 'Toplu giriş, yetkili olduğunuz bir şirkete ya da maliyet merkezine bağlı olmalı.' }];
@@ -366,7 +378,7 @@ function entryStore(kind: Kind, o: { type?: string; check?: (values: Values, arg
 			for (const k of LIST_KEYS) if (k in values) values[k] ??= [];
 			// Kişiye girilen satırda dağıtım anlamsızdır
 			if (values.personId != null && 'method' in values) values.method = 'person';
-			const errors = checkScope(values, args.ctx);
+			const errors = await checkScope(values, args);
 			if ('startMonth' in values) errors.push(...inPeriod(args.ctx, values.startMonth, 'startMonth'));
 			if ('months' in values) errors.push(...checkMonths(values, args.ctx));
 			return [...errors, ...(o.check?.(values, args) ?? [])];
@@ -412,6 +424,7 @@ export const OVERTIME_STORE = screenStore(OVERTIME_SCREEN, {
 	weights: {
 		table: overtimeWeights,
 		versioned: true,
+		scoped: 'person',
 		prepare: (values): RowError[] =>
 			(values.jobId === null) === (values.personId === null) ? [{ column: 'jobId', message: 'Görev ya da sicilden yalnızca biri yazılmalı.' }] : []
 	}
