@@ -1,5 +1,5 @@
 import { boolean, date, integer, PgDialect, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import type { SQL } from 'drizzle-orm';
+import { getTableColumns, type SQL } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { defineFilters } from '#lib/components/ui/datatable/utils/filter.js';
 import { escapeLike, filterSql, sortSql } from './filter-sql.js';
@@ -15,7 +15,7 @@ const { fields } = defineFilters({
 	kind: { type: 'select', options: ['a', 'b'] }
 });
 const toQuery = (sql: SQL | undefined) => (sql ? new PgDialect().sqlToQuery(sql) : undefined);
-const where = (values: Record<string, string>) => toQuery(filterSql(fields, values, t, { codes: ['code'], timeZone: 'Europe/Istanbul' }));
+const where = (values: Record<string, string>) => toQuery(filterSql(fields, values, getTableColumns(t), { codes: ['code'], timeZone: 'Europe/Istanbul' }));
 
 describe('filterSql', () => {
 	it('filtre yoksa koşul yok', () => expect(where({ name: '', count__min: '' })).toBeUndefined());
