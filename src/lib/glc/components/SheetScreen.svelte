@@ -40,6 +40,7 @@
 	};
 	const { screen, actions: extraActions, drawerContent, rowActions }: Props = $props();
 
+	// Ekranın anahtarı her sayfada sabittir
 	const def = untrack(() => SCREENS[screen]);
 	const toaster = createToaster({ name: 'sheet-toaster' });
 	const drawer = createHashDrawer();

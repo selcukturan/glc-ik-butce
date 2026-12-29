@@ -64,7 +64,7 @@ export async function prepareVersion(version: VersionInfo): Promise<void> {
 	const userId = currentUserId();
 	requireFullScope(await getScope(userId));
 	await db.transaction(async (tx) => {
-		const [before] = await tx.select().from(versions).where(eq(versions.id, version.id)).for('update');
+		const [before] = await tx.select().from(versions).where(eq(versions.id, version.id)).for('no key update');
 		if (before?.status !== 'draft') throw new UserError('Yalnızca taslak versiyon onaya gönderilir.');
 		const [first] = await blockersOf(tx, { ...version, stale: before.stale });
 		if (first) throw new UserError(first.message, first.params);

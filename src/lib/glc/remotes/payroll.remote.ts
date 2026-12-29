@@ -7,6 +7,7 @@ import { guard } from '../server/guard.js';
 import { applyPayroll as apply, loadPayroll, payrollUpload, previewPayroll as preview, removePayroll as remove } from '../server/payroll.js';
 
 const RESOURCE = 'butce.veri.icmal';
+const PERSONS = 'butce.veri.personel';
 
 export const getPayroll = query(async () => {
 	await requirePermission(RESOURCE, 'list'); // 🔒
@@ -20,6 +21,9 @@ export const previewPayroll = command(payrollUpload, async (args) => {
 
 export const applyPayroll = command(payrollUpload, async (args) => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
+	// İcmal personel listesine de yazar: yeni kişi ekler, olanı günceller
+	await requirePermission(PERSONS, 'create');
+	await requirePermission(PERSONS, 'update');
 	const result = await guard(() => apply(args));
 	if (!result.errors.length) await getPayroll().refresh();
 	return result;

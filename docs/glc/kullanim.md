@@ -43,11 +43,13 @@ Her giriş ekranında üç düğme vardır:
 - **Yükle:** dosya önce denetlenir. Kaç satırın ekleneceği, değişeceği ve hataları gösterilir. Tek hata varsa hiçbir satır kaydedilmez.
 - **Dışa aktar:** ekrandaki bütün satırlar. Dosyadaki **No** sütunu kaydın kimliğidir: düzeltip geri yüklerseniz aynı kayıtlar güncellenir.
 
+Sayılar Excel'de sayı hücresi olmalıdır. Metin olarak yazılmışsa `1.234,56` ve `1,234.56` okunur; `50,000` gibi belirsiz tutar hata verir.
+
 Ödeme ekranlarında **Yüklemeyi geri al**, son yüklemenin eklediği satırları siler; yüklemenin güncellediği eski satırlara dokunmaz.
 
 ### Bordro icmali
 
-Şirketin kendi XLSX dosyası da yüklenebilir. Tanınmayan sütunlar bir kez eşlenir ve hatırlanır. Uygulama o ayı yeniden hesaplayıp farkları kişi bazında gösterir. Yinelenen ödemeler "kontrol bekliyor" olarak taşınır; onaylanmadan versiyon onaya gönderilemez.
+Şirketin kendi XLSX dosyası da yüklenebilir. İcmal kişileri de eklediği ve güncellediği için Personel ekranında ekleme ve güncelleme yetkisi de gerekir. Tanınmayan sütunlar bir kez eşlenir ve hatırlanır. Uygulama o ayı yeniden hesaplayıp farkları kişi bazında gösterir. Yinelenen ödemeler "kontrol bekliyor" olarak taşınır; onaylanmadan versiyon onaya gönderilemez.
 
 ## Ödeme girişi
 

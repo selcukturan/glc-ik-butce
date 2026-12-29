@@ -351,7 +351,7 @@ const weekdays = (m: YM) =>
 /** İcmalin ayı, icmaldeki ödemelerle yeniden hesaplanır */
 async function recalculate(reader: Transaction | typeof db, version: VersionInfo, people: Person[]): Promise<PayrollCheck[]> {
 	const month = version.lastPayrollMonth;
-	const { input } = await loadEngine(reader, { ...version, firstMonth: month, lastMonth: month });
+	const { input } = await loadEngine(reader, { ...version, firstMonth: month, lastMonth: month }, false); // matrah icmalden gelir
 	const engine = new Map(input.persons.map((p) => [p.id, p]));
 	const wage = input.types.find((t) => t.kind === 'wage')!;
 	const payrollOf = new Map(people.map((p) => [p.id, p.payroll!]));

@@ -105,9 +105,12 @@ export function requireVersion(ctx: Context): VersionInfo {
 	return ctx.version;
 }
 
-/** Girdi yazmadan önce: versiyon taslak değilse yazılmaz. Hesap eskidiği için işaretlenir. */
+/**
+ * Girdi yazmadan önce: versiyon taslak değilse yazılmaz. Hesap eskidiği için işaretlenir.
+ * Kilit `update` değildir: süren hesap yabancı anahtarla versiyonu tutar, kayıt hesabın bitmesini beklememeli.
+ */
 export async function lockDraft(tx: Transaction, versionId: number): Promise<void> {
-	const [v] = await tx.select({ status: versions.status }).from(versions).where(eq(versions.id, versionId)).for('update');
+	const [v] = await tx.select({ status: versions.status }).from(versions).where(eq(versions.id, versionId)).for('no key update');
 	if (!v) throw new UserError('Versiyon bulunamadı.');
 	if (v.status !== 'draft') throw new UserError('Versiyon kilitli: yalnızca taslak değiştirilebilir.');
 	await tx.update(versions).set({ stale: true }).where(eq(versions.id, versionId));

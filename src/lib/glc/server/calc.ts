@@ -26,7 +26,7 @@ export async function startCalculation(version: VersionInfo): Promise<void> {
 	const userId = currentUserId();
 	// Onayla aynı satır kilitlenir: ya hesap başlar ve onay bekletilir ya da versiyon kilitlenir ve hesap başlamaz
 	const run = await db.transaction(async (tx) => {
-		const [current] = await tx.select({ status: versions.status }).from(versions).where(eq(versions.id, version.id)).for('update');
+		const [current] = await tx.select({ status: versions.status }).from(versions).where(eq(versions.id, version.id)).for('no key update');
 		if (current?.status !== 'draft') throw new UserError('Yalnızca taslak versiyon hesaplanır.');
 		const [row] = await tx.insert(calcRuns).values({ versionId: version.id, status: 'running', userId }).onConflictDoNothing().returning();
 		if (!row) throw new UserError('Bu versiyonun hesabı zaten çalışıyor.');

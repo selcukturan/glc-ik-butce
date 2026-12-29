@@ -21,6 +21,7 @@
 	import { screenSheets, writeWorkbook, type OutSheet } from '#lib/glc/sheets/workbook.js';
 
 	const RESOURCE = 'butce.veri.icmal';
+	const PERSONS = 'butce.veri.personel';
 	const toaster = createToaster({ name: 'payroll-toaster' });
 	const work = new Work(toaster);
 	const drawer = createHashDrawer();
@@ -108,6 +109,8 @@
 	await getMyAccess();
 	const access = $derived(getMyAccess().current?.access ?? {});
 	const editable = $derived(Boolean(data?.version) && Boolean(data?.editable));
+	// İcmal personel listesine de yazar
+	const uploads = $derived(can(access, RESOURCE, 'create') && can(access, PERSONS, 'create') && can(access, PERSONS, 'update'));
 </script>
 
 {#snippet tool(label: string, icon: 'download' | 'file' | 'delete', onclick: () => void, danger = false)}
@@ -126,7 +129,7 @@
 			{#snippet actions()}
 				{#if editable && data?.rows.length && can(access, RESOURCE, 'delete')}{@render tool(g('İcmali sil'), 'delete', remove, true)}{/if}
 				{#if data?.rows.length && can(access, RESOURCE, 'export')}{@render tool(g('Karşılaştırmayı indir'), 'download', exportAll)}{/if}
-				{#if editable && can(access, RESOURCE, 'create')}
+				{#if editable && uploads}
 					{@render tool(g('Şablon'), 'download', template)}
 					{@render tool(g('Yükle'), 'file', () => upload?.pick())}
 				{/if}

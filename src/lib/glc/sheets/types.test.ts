@@ -9,8 +9,19 @@ const value = (c: Column, v: string | number | boolean | null) => {
 
 describe('hücre okuma', () => {
 	it('Türkçe ve İngilizce sayı yazımı', () => {
-		expect(['1.234,56', '1234.56', '1.234', '12.5', '%30', '30 %', '1.234.567 TL'].map(toNumber)).toEqual([1234.56, 1234.56, 1234, 12.5, 0.3, 0.3, 1234567]);
-		expect(['abc', '1,2,3', '', '1e5'].map(toNumber)).toEqual([null, null, null, null]);
+		expect(['1.234,56', '1234.56', '1.234', '12.5', '%30', '30 %', '1.234.567 TL'].map((v) => toNumber(v))).toEqual([1234.56, 1234.56, 1234, 12.5, 0.3, 0.3, 1234567]);
+		expect(['abc', '1,2,3', '', '1e5'].map((v) => toNumber(v))).toEqual([null, null, null, null]);
+	});
+	it('metin sayıda ondalık ayırıcı yanlış okunmaz', () => {
+		expect(['50,000.00', '1,500,000.00', '1.500.000,00', '0.125', '0,125'].map((v) => toNumber(v))).toEqual([50_000, 1_500_000, 1_500_000, 0.125, 0.125]);
+		expect(value(col('money'), '50,000.00')).toBe(5_000_000);
+		expect(value(col('money'), '50.000')).toBe(5_000_000);
+		expect(value(col('money'), '50,5')).toBe(5_050);
+		// 50 mi 50.000 mi belli değil; bozuk gruplama da tahmin edilmez
+		for (const v of ['50,000', '1,23.45', '1.23,45', '1.234.56']) expect(value(col('money'), v), v).toBe('Sayı okunamadı.');
+		for (const type of ['rate', 'factor'] as const)
+			expect(['0.125', '0,125', '1.250', '1,250'].map((v) => value(col(type), v))).toEqual([125_000, 125_000, 1_250_000, 1_250_000]);
+		expect(['%12.500', '%12,5'].map((v) => value(col('rate'), v))).toEqual([125_000, 125_000]);
 	});
 	it('tutar kuruşa, oran milyonda bire çevrilir ve geri döner', () => {
 		expect(value(col('money'), 26_454.78)).toBe(2_645_478);

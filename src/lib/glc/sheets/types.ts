@@ -117,15 +117,22 @@ export function columnsOf(sheet: SheetDef, period: PeriodInfo | null): Column[] 
 /** Karşılaştırma metni: boşluk ve büyük/küçük harf farkı yok sayılır (Türkçe kuralıyla) */
 export const fold = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR');
 
-/** '1.234,56', '1234.56', '%30', '30%' ya da sayı → sayı; okunamazsa null */
-export function toNumber(v: Cell): number | null {
+/**
+ * '1.234,56', '1,234.56', '1234.56', '%30', '30%' ya da sayı → sayı; okunamazsa null. İki ayırıcı varsa sondaki ondalıktır.
+ * Tek nokta tutarda binliktir ('1.234'), oran ve katsayıda (`fraction`) ondalıktır.
+ */
+export function toNumber(v: Cell, fraction = false): number | null {
 	if (typeof v === 'number') return Number.isFinite(v) ? v : null;
 	if (typeof v !== 'string') return null;
 	let s = v.replace(/[\s₺]|TL$/gi, '');
 	const percent = s.startsWith('%') || s.endsWith('%');
 	if (percent) s = s.replace(/%/g, '');
-	if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-	else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+	if (/^-?\d{1,3}(,\d{3})+\.\d+$/.test(s)) s = s.replace(/,/g, '');
+	else if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+	else if (!fraction && !percent && /^-?[1-9]\d{0,2},\d{3}$/.test(s))
+		return null; // '50,000' tutarda 50 mi 50.000 mi belli değil: tahmin edilmez
+	else if (!fraction && !percent && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+	else s = s.replace(',', '.');
 	if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
 	const n = Number(s);
 	return percent ? n / 100 : n;
@@ -152,7 +159,7 @@ export function parseCell(col: Column, raw: Cell): Parsed {
 		case 'rate':
 		case 'factor':
 		case 'int': {
-			const n = toNumber(v);
+			const n = toNumber(v, col.type === 'rate' || col.type === 'factor');
 			if (n === null) return { error: 'Sayı okunamadı.' };
 			if (n < 0) return { error: 'Eksi değer yazılamaz.' };
 			if (col.max !== undefined && n > col.max) return { error: 'En çok {max} olabilir.', params: { max: col.max } };

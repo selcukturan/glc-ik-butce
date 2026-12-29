@@ -31,6 +31,7 @@
 	const toaster = createToaster({ name: 'report-toaster' });
 	const work = new Work(toaster);
 	const drawer = createHashDrawer();
+	// Adresteki seçim yalnızca açılışta okunur
 	const params = untrack(() => page.url.searchParams);
 	const wanted = params.get('rapor');
 

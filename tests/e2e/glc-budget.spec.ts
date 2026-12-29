@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { sampleDefinitions, sampleInputs, SAMPLE_PERIOD } from '../../src/lib/glc/starter/sample';
 import { db, pickFile, pickPayroll, removeCreatedBy, roleByLabel, rows, uploadSheets, urlOf } from './helpers/glc';
-import { createUser, loginAs, remove, roleOf, superuserLogin } from './helpers/pb-admin';
+import { api, createUser, list, loginAs, remove, roleOf, superuserLogin } from './helpers/pb-admin';
 
 // Bütçenin baştan sona akışı, uydurma örnek veriyle: tanım, veri kapsamı, dönem, yükleme, hesap, onay, yayın ve rapor.
 // Her rol kendi geçici kullanıcısıyla girer. Test yalnızca bu kullanıcıların eklediği kayıtları siler. Tanımlar boşsa
@@ -280,6 +280,21 @@ const submit = async (page: Page) => {
 	await expect.poll(async () => (await versionsOf())[0].status).toBe('prepared');
 };
 
+test('hesap sürerken girdi kaydedilir, hesabın bitmesini beklemez', async ({ browser }) => {
+	const page = await as(browser, 'preparer');
+	const [v] = await versionsOf();
+	const client = await db.connect();
+	try {
+		// Süren hesabın tuttuğu kilit: sonuç satırı, bitmemiş transaction içinde versiyona bağlanır
+		await client.query('begin');
+		await client.query(`insert into result_rules (version_id, rule) values ($1, 'test')`, [v.id]);
+		await uploadSheets(page, 'butce.parametre.enflasyon', PERIOD, { inflation: [{ budgetCodeId: '101', y2029: 0.21, y2030: 0.18, y2031: 0.15, y2032: 0.15 }] });
+	} finally {
+		await client.query('rollback');
+		client.release();
+	}
+});
+
 test('hesaplanır; girdi değişince eskir ve onaya gönderilemez; özet satırların toplamıdır', async ({ browser }) => {
 	const page = await as(browser, 'preparer');
 	await calculate(page);
@@ -420,7 +435,7 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 			join jobs j on j.id = p.job_id join personnel_classes s on s.id = p.class_id join work_types w on w.id = p.work_type_id where p.version_id = $1 and p.code = '00002'`,
 		[second.id]
 	);
-	await pickPayroll(page, {
+	const payroll = {
 		...person,
 		'Oran 1': 1,
 		'Haftalık çalışma saati': 45,
@@ -429,7 +444,25 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 		'Ücret brüt mü net mi': 'Brüt',
 		'Temel ücret, ödenen': 60_000,
 		'Biriken gelir vergisi matrahı': 408_000
+	};
+	// Personeli güncelleme yetkisi yoksa icmal de kişileri değiştiremez: açık sayfada sunucu, yenilenince ekran engeller
+	await pickPayroll(page, payroll);
+	const [resource] = await list('acl_resources', 'key = "butce.veri.personel"');
+	const [action] = await list('acl_actions', 'key = "update"');
+	const denied = await api('collections/acl_permissions/records', {
+		method: 'POST',
+		body: JSON.stringify({ resource: resource.id, action: action.id, user: ids.preparer, effect: 'deny', label: `Test${TAG}`, search_label: `test${TAG}` })
 	});
+	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+	await expect(dialog(page).getByRole('alert')).toBeVisible();
+	expect(await rows('select 1 from persons where version_id = $1 and payroll is not null', [second.id])).toEqual([]);
+	await page.reload();
+	await expect(page.getByTestId('version-bar')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toHaveCount(0);
+	await remove('acl_permissions', denied.id);
+	await page.reload();
+	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toBeVisible();
+	await pickPayroll(page, payroll);
 	await expect(page.getByTestId('payroll-errors')).toHaveCount(0);
 	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
 	await expect(page.getByText('08.2027 bordrosu, 1 kişi')).toBeVisible();

@@ -25,6 +25,7 @@
 	};
 	const { columns, row, months, options, readonly = false, alwaysSave = false, save, onChange, onClose, extra }: Props = $props();
 
+	// Formun başlangıç değerleri: satır değişince form {#key} ile yeniden kurulur
 	const start = untrack(() => Object.fromEntries(columns.map((c): [string, Cell] => [c.key, row ? (row[c.key] ?? null) : (c.initial ?? null)])));
 	const cells = $state<Row>({ ...start });
 	const uid = $props.id();
