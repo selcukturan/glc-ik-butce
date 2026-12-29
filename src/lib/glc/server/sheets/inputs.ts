@@ -13,7 +13,7 @@ import {
 } from '../../sheets/definitions.js';
 import { monthLabel, type Row, type RowError } from '../../sheets/types.js';
 import { writeAudit, type Change, type Transaction } from '../audit.js';
-import { UserError, type Context } from '../context.js';
+import { personFilter, UserError, type Context } from '../context.js';
 import { db } from '../db/index.js';
 import {
 	absencePayments,
@@ -287,11 +287,15 @@ const raiseStore = (byJob: boolean): Omit<Store, 'def'> => ({
 		if (values.recurring === null && values.extra === null) errors.push({ column: 'recurring', message: 'En az bir oran girilmeli.' });
 		return errors;
 	},
-	// Oranın kaç kişiye uygulandığı: genel oranda, aynı dönemde kendi görev oranı olanlar sayılmaz
+	// Oranın kapsamdaki kaç kişiye uygulandığı: genel oranda, aynı dönemde kendi görev oranı olanlar sayılmaz
 	async enrich(records, ctx) {
 		const version = ctx.version!;
 		const [people, byJobs] = await Promise.all([
-			db.select({ jobId: persons.jobId, n: count() }).from(persons).where(eq(persons.versionId, version.id)).groupBy(persons.jobId),
+			db
+				.select({ jobId: persons.jobId, n: count() })
+				.from(persons)
+				.where(and(eq(persons.versionId, version.id), personFilter(ctx.scope)))
+				.groupBy(persons.jobId),
 			db
 				.select()
 				.from(raises)

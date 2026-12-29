@@ -62,10 +62,18 @@ export const getCalculation = query(async () => {
 			version,
 			hasScope: hasScope(ctx.scope),
 			fullScope: ctx.scope.all,
-			people,
+			empty: people === 0,
+			// Kurumun kişi ve satır sayısını yalnızca bütün verileri gören bilir; diğerlerinde ilerleme yüzdedir
+			people: ctx.scope.all ? people : null,
 			blockers,
 			totals,
-			run: run && { ...run, warnings: undefined, startedAt: run.startedAt.toISOString(), finishedAt: run.finishedAt?.toISOString() ?? null },
+			run: run && {
+				...run,
+				...(!ctx.scope.all && { progress: Math.floor((run.progress * 100) / Math.max(1, run.total)), total: 100, lineCount: null }),
+				warnings: undefined,
+				startedAt: run.startedAt.toISOString(),
+				finishedAt: run.finishedAt?.toISOString() ?? null
+			},
 			warnings
 		};
 	});

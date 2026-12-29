@@ -140,6 +140,7 @@ export const EN: Record<string, string> = {
 	'Versiyon yayın onayına gönderildi': 'Version submitted for publishing approval',
 	'Hesaplanıyor: {done} / {total} kişi': 'Calculating: {done} / {total} people',
 	'Henüz hesaplanmadı': 'Not calculated yet',
+	'Hesaplanıyor: %{percent}': 'Calculating: {percent}%',
 	'{count} kişi hesaplanacak.': '{count} people will be calculated.',
 	'Hesap tamamlanamadı': 'Calculation did not finish',
 	'Hesap güncel değil: sonra girdi değişti': 'Calculation is out of date: inputs changed afterwards',

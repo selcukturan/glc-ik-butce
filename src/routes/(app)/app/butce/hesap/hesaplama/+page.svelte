@@ -86,11 +86,15 @@
 				<section class="slc-card flex flex-wrap items-center gap-4 p-4" data-testid="calc">
 					<div class="min-w-0 flex-1" role="status">
 						{#if running}
-							<p class="text-fg font-medium">{g('Hesaplanıyor: {done} / {total} kişi', { done: data.run!.progress, total: data.run!.total })}</p>
+							<p class="text-fg font-medium">
+								{data.people === null
+									? g('Hesaplanıyor: %{percent}', { percent: data.run!.progress })
+									: g('Hesaplanıyor: {done} / {total} kişi', { done: data.run!.progress, total: data.run!.total })}
+							</p>
 							<progress class="mt-2 w-full" max={Math.max(1, data.run!.total)} value={data.run!.progress}></progress>
 						{:else if !data.run}
 							<p class="text-fg font-medium">{g('Henüz hesaplanmadı')}</p>
-							<p class="text-fg-muted">{g('{count} kişi hesaplanacak.', { count: data.people })}</p>
+							{#if data.people !== null}<p class="text-fg-muted">{g('{count} kişi hesaplanacak.', { count: data.people })}</p>{/if}
 						{:else if data.run.status === 'failed'}
 							<p class="text-danger-text font-medium">{g('Hesap tamamlanamadı')}</p>
 							<p>{runError}</p>
@@ -98,17 +102,19 @@
 							<p class={['font-medium', data.version.stale && draft ? 'text-warning-text' : 'text-success-text']}>
 								{data.version.stale && draft ? g('Hesap güncel değil: sonra girdi değişti') : g('Hesap güncel')}
 							</p>
-							<p class="text-fg-muted">
-								{g('{people} kişi, {lines} satır, {seconds} saniye', {
-									people: plain(data.run.total),
-									lines: plain(data.run.lineCount ?? 0),
-									seconds: Math.max(1, Math.round((Date.parse(data.run.finishedAt!) - Date.parse(data.run.startedAt)) / 1000))
-								})}
-							</p>
+							{#if data.people !== null}
+								<p class="text-fg-muted">
+									{g('{people} kişi, {lines} satır, {seconds} saniye', {
+										people: plain(data.run.total),
+										lines: plain(data.run.lineCount ?? 0),
+										seconds: Math.max(1, Math.round((Date.parse(data.run.finishedAt!) - Date.parse(data.run.startedAt)) / 1000))
+									})}
+								</p>
+							{/if}
 						{/if}
 					</div>
 					{#if draft && can(access, RESOURCE, 'create')}
-						<button type="button" class="slc-btn-primary h-9 px-4" disabled={running || work.busy || data.people === 0} onclick={() => work.run(() => calculate())}>
+						<button type="button" class="slc-btn-primary h-9 px-4" disabled={running || work.busy || data.empty} onclick={() => work.run(() => calculate())}>
 							<Icon name={running ? 'loader' : 'refresh'} size={16} class={running ? 'animate-spin' : ''} />{g('Hesapla')}
 						</button>
 					{/if}

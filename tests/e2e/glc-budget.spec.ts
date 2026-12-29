@@ -205,6 +205,12 @@ test('kapsam çekmecesi yenilenince dolu açılır; sınırlı kullanıcı başk
 	await expect(limited.getByTestId('upload-errors')).toContainText(`Tanımlı değil: ${outside.code}`);
 	expect(await count('overtime_weights', v.id)).toBe(3);
 	await rows('delete from overtime_weights where version_id = $1', [v.id]);
+
+	// Zammın etkilediği kişi sayısı da yalnızca kapsamdakileri sayar
+	const [{ n }] = await rows<{ n: number }>('select count(*)::int as n from persons where version_id = $1 and company_id = $2', [v.id, mine.id]);
+	expect(n).toBeLessThan(await count('persons', v.id));
+	await limited.goto(urlOf('butce.parametre.ucret_kurali'));
+	await expect(names(limited, '5')).toHaveText([String(n), String(n)]);
 });
 
 test('ödeme girişinde maliyet merkezi seçilen şirketin olmalı', async ({ browser }) => {
@@ -303,6 +309,7 @@ test('hesaplanır; girdi değişince eskir ve onaya gönderilemez; özet satırl
 	expect((await versionsOf())[0].status).toBe('draft');
 	await calculate(page);
 	await expect(page.getByTestId('blockers')).toContainText(APPROVAL_SCOPE);
+	await expect(page.getByTestId('calc')).not.toContainText('kişi');
 	await expect(page.getByRole('button', { name: 'Onaya gönder' })).toBeDisabled();
 	await forceScope('preparer', null);
 	const runs = await count('calc_runs', v.id);
