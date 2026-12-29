@@ -5,7 +5,7 @@
 İnsan kaynakları departmanının personel bütçesini hazırlaması için açık kaynak web uygulaması. Bordroyu kendisi hesaplar, dışarıdan bir sisteme bağlanmaz. Alan adı: [ikbutce.tr](https://ikbutce.tr).
 
 > [!NOTE]
-> Geliştirme aşamasındadır; bütçe ekranları ve hesap motoru henüz yazılmadı.
+> 1.0 öncesi deneme sürümüdür. Sonuçları kullanmadan önce kendi bordronuzla ve mali müşavirinizle karşılaştırın.
 
 ## Yapı
 
@@ -31,10 +31,12 @@ npm run db:migrate   # PostgreSQL tablolarını kurar
 npm run dev          # uygulama: http://localhost:5756
 ```
 
+İlk kullanıcıları açmak ve örnek bütçeyi yüklemek: [kurulum](docs/glc/kurulum.md#ilk-kullanıcılar). Ekranların kullanımı: [kullanım kılavuzu](docs/glc/kullanim.md).
+
 Portlar ve geliştirme ayarları `.env.development` dosyasındadır. Şema değişince: `npm run db:generate -- --name=degisiklik`, ardından `npm run db:migrate`.
 
 > [!WARNING]
-> Kurulum, **parolaları herkese açık** iki hazır hesap oluşturur (demo kullanıcı ve PocketBase süper kullanıcı). Bunları yalnızca kendi bilgisayarınızda kullanın; sunucuda ilk iş silin ya da parolalarını değiştirin: [Hazır hesaplar](docs/tr/d05_deployment.md#hazır-hesaplar-ilk-iş). Depoya gerçek personel verisi eklemeyin.
+> Geliştirme kurulumu, **parolaları herkese açık** iki hazır hesap oluşturur (demo kullanıcı ve PocketBase süper kullanıcı); yalnızca kendi bilgisayarınızda kullanın. Canlı kurulumda bu hesaplar kapalıdır: [Canlıya alma](docs/glc/kurulum.md#canlıya-alma). Depoya gerçek personel verisi eklemeyin.
 
 ## Altyapı ve belgeler
 

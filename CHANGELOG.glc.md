@@ -6,7 +6,19 @@ Uygulamanın kendi notları. Altyapının notları: [CHANGELOG.tr.md](CHANGELOG.
 
 ### Eklendi
 
-- **Şirketler ekranı** (Bütçe → Tanımlar): listeleme, sıralama, filtre, ekleme ve düzenleme. Şirket silinmez, pasif yapılır.
-- **Değişiklik kaydı:** kim, neyi, ne zaman değiştirdi (`audit_log`); değişiklikle aynı transaction içinde yazılır.
-- **Yetki:** bütçe ekranları yalnızca yönetici rollerine açık gelir; "Herkes" ve demo kullanıcı erişemez.
-- PostgreSQL yardımcıları (`src/lib/glc/server/`): filtre ve sıralama, hata çevirisi, değişiklik kaydı.
+- **Hesap motoru:** 16 aylık bordro, SGK tavan devri, gelir ve damga vergisi, netten brüte, dağıtım ve birim maliyet, teşvikler, sonraki 4 yıl için enflasyon. 36 test senaryosu kuruşu kuruşuna tutar.
+- **Bütün giriş ekranları:** tanımlar, kodlar, yasal tutarlar, personel ve kadro, bütçe dışı kişiler, ücret kuralları, enflasyon, yinelenen ve ek ödemeler, fazla mesai, prim, yemek ve sigortalar. Her birinde şablon, yükleme ve dışa aktarma.
+- **Bordro icmali:** şablonla ya da şirketin kendi dosyasıyla; ayın bordrosu yeniden hesaplanıp farklar gösterilir.
+- **Dağılım önizlemesi** ve son yüklemeyi geri alma.
+- **Dönem, senaryo, versiyon** ve iki adımlı onay; geri gönderme gerekçesiyle.
+- **Raporlar:** aylık özet, 5 yıllık plan, kişi bazlı, versiyon karşılaştırma ve aktarım dosyası.
+- **Veri kapsamı:** kullanıcı yalnızca verilen şirket ve maliyet merkezlerini görür; kimse kendi kapsamını değiştiremez.
+- **Değişiklik ve indirme kaydı**; saklama süresi dolan versiyonların kişilerden arındırılması.
+- **Başlangıç setleri**, 2026 ve 2027 yasal tutar paketleri, uydurma örnek veri.
+- **Türkçe ve İngilizce** arayüz.
+- **Güvenli kurulum:** canlıda hazır hesap gelmez, uygulama veritabanına kısıtlı kullanıcıyla bağlanır. `npm run slc:production:docker` canlının yerel provasını kurar.
+
+### Bilinen eksikler
+
+- İki adımlı giriş yoktur.
+- Gerçekleşen bordroyla karşılaştırma 1.1 sürümünde eklenecek.

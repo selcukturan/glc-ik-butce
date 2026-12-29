@@ -5,7 +5,7 @@
 Open source web application for HR departments to prepare personnel budgets under Turkish payroll rules. It calculates payroll itself and does not connect to any external system. Domain: [ikbutce.tr](https://ikbutce.tr).
 
 > [!NOTE]
-> Under development; the budget screens and the calculation engine are not written yet.
+> Pre-1.0 trial version. Compare the results with your own payroll and your accountant before relying on them.
 
 ## Structure
 
@@ -31,10 +31,12 @@ npm run db:migrate   # creates the PostgreSQL tables
 npm run dev          # app: http://localhost:5756
 ```
 
+Creating the first users and loading the sample budget: [setup](docs/glc/kurulum.md#ilk-kullanıcılar). Using the screens: [user guide](docs/glc/kullanim.md) (both in Turkish).
+
 Ports and development settings are in `.env.development`. After a schema change: `npm run db:generate -- --name=change`, then `npm run db:migrate`.
 
 > [!WARNING]
-> Setup creates two ready-made accounts whose **passwords are public** (a demo user and a PocketBase superuser). Use them only on your own computer; on a server, delete them or change their passwords first: [Deployment guide](docs/en/d05_deployment.md). Never add real personnel data to the repository.
+> The development setup creates two ready-made accounts whose **passwords are public** (a demo user and a PocketBase superuser); use them only on your own computer. They are disabled in the production setup: [going live](docs/glc/kurulum.md#canlıya-alma) (in Turkish). Never add real personnel data to the repository.
 
 ## Foundation and documentation
 

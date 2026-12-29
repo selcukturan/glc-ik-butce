@@ -1,6 +1,6 @@
 # GLC İK Bütçe
 
-İnsan kaynakları personel bütçesi uygulaması. SvelteKit (remote functions) + Svelte 5; kullanıcı, yetki, menü ve ayarlar PocketBase'de, bütün bütçe verisi PostgreSQL'de (Drizzle). Depo herkese açıktır. Kurulum ve kararlar: [docs/glc/kurulum.md](docs/glc/kurulum.md). Altyapının kuralları: [docs/tr/README.md](docs/tr/README.md).
+İnsan kaynakları personel bütçesi uygulaması. SvelteKit (remote functions) + Svelte 5; kullanıcı, yetki, menü ve ayarlar PocketBase'de, bütün bütçe verisi PostgreSQL'de (Drizzle). Depo herkese açıktır. Kurulum ve kararlar: [docs/glc/kurulum.md](docs/glc/kurulum.md). Kullanım: [docs/glc/kullanim.md](docs/glc/kullanim.md). Altyapının kuralları: [docs/tr/README.md](docs/tr/README.md).
 
 ## Kod nerede
 
@@ -17,7 +17,10 @@
 - **Veritabanı bağlantısı** `src/lib/glc/server/db/index.ts` içindedir: `import { db }`. `hooks.server.ts` değiştirilmez.
 - **Geçişler:** şema değişince `npm run db:generate -- --name=...`, sonra `npm run db:migrate`. Uygulanmış geçiş dosyası değiştirilmez, yenisi eklenir.
 - **Paketler** sabit sürümle (`^` olmadan) eklenir.
-- Çeviri anahtarı hem `tr.ts` hem `en.ts` dosyasına yazılır.
+- **Giriş ekranları** tek tanımdan üretilir: `sheets/definitions.ts` (kolonlar) ve `server/sheets/` (kayıt, denetim). Sayfa dosyası yalnızca `SheetScreen` çağırır. Kolon adları onaylı XLSX şablonlarınındır, değiştirilmez.
+- **Veri kapsamı:** kişi, giriş ve rapor sorgusu `personFilter` / `entryFilter` / `centerFilter` ile süzülür. Girdi yazan her işlem `lockDraft` ile başlar.
+- **Hesap motoru** (`engine/`) veritabanı ve ekran içe aktarmaz. Kural değişirse önce senaryo testi yazılır.
+- **Çeviri:** bütçe ekranlarında `g('Türkçe metin')`; İngilizcesi `src/lib/glc/i18n/en.ts` dosyasına yazılır, eksiği test yakalar. Menü adları altyapının `tr.ts` ve `en.ts` dosyalarındadır.
 
 ## Komutlar
 
@@ -27,5 +30,6 @@ npm run pg           # PostgreSQL, 5457
 npm run db:migrate
 npm run dev          # http://localhost:5756
 npm run check && npm run lint && npm run build
+npm run test:unit
 npm run test:e2e
 ```

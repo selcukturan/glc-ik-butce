@@ -1,6 +1,6 @@
 # Kurulum ve teknik kararlar
 
-GLC İK Bütçe'yi kendi bilgisayarında çalıştırmak, geliştirmek ve canlıya almak isteyenler için. Hızlı başlangıç: [README](../../README.tr.md).
+GLC İK Bütçe'yi kendi bilgisayarında çalıştırmak, geliştirmek ve canlıya almak isteyenler için. Hızlı başlangıç: [README](../../README.tr.md). Ekranların kullanımı: [kullanim.md](kullanim.md).
 
 ## Yapı
 
@@ -33,9 +33,16 @@ npm run dev
 
 Ayarlar `.env.development` ve `.env.production` dosyalarındadır. Geliştirme PostgreSQL'inin şifresi depoda yazılıdır ve port yalnızca `127.0.0.1`'e açıktır. Geliştirme PocketBase'i ise tüm ağ arayüzlerini dinler ve hazır hesaplarının parolası herkese açıktır; güvenmediğiniz bir ağda çalıştırmayın.
 
-### Bütçe ekranlarına erişim
+### İlk kullanıcılar
 
-Bütçe ekranları yalnızca yönetici rollerine açıktır; hazır demo hesabı bilerek erişemez. İlk yöneticiyi PocketBase panelinden (<http://localhost:8299/_/>) ekleyin: `sys_users` koleksiyonunda yeni kullanıcı, `role` alanında Admin rolü, `verified` açık. Diğer rollere yetki uygulamadaki Ayarlar → Yetkiler → İzinler ekranından verilir.
+Bütçe ekranları hazır demo hesabına bilerek kapalıdır ve kimse kendi veri kapsamını değiştiremez. Bu yüzden iki kullanıcı açılır:
+
+1. PocketBase panelinde (<http://localhost:8299/_/>) `sys_users` koleksiyonuna yeni kullanıcı ekleyin: `role` alanında **Admin 1**, `verified` açık.
+2. Uygulamaya bu kullanıcıyla girin, **Ayarlar → Kullanıcılar** ekranından **Bütçe hazırlayan** rolünde ikinci kullanıcıyı açın.
+3. **Bütçe → Yönetim → Veri kapsamı** ekranında ikinci kullanıcıya **Bütün veriler** verin.
+4. İkinci kullanıcıyla girin. **Bütçe dönemi** ekranındaki **Örnek veriyle dene**, uydurma bir bütçe kurar.
+
+Arayüz geliştirmede İngilizce açılır; dil üst çubuktan, varsayılanı Ayarlar → Uygulama ekranından değişir.
 
 ### Veritabanı şemasını değiştirmek
 
@@ -62,9 +69,9 @@ Hazır `postgres:18.7` imajı kullanılır; Türkçe kurallar ilk kurulumda ICU 
 Remote fonksiyon kalıbı:
 
 ```ts
-export const getList = query(TABLE.listParamsSchema, async (params) => {
-	await requirePermission('butce.tanim.sirket', 'list'); // yetki PocketBase'den
-	return db.select().from(companies).orderBy(asc(companies.name)); // veri PostgreSQL'den
+export const getScreen = query(screen, async (key) => {
+	await requirePermission(key, 'list'); // 🔒 yetki PocketBase'den
+	return loadScreen(STORES[key]); // veri PostgreSQL'den, kullanıcının kapsamıyla süzülür
 });
 ```
 
@@ -77,6 +84,21 @@ PocketBase koleksiyon kuralları veriyi ikinci kez korur, PostgreSQL'de bu yoktu
 - Kullanıcı bağlantısı PocketBase kaydının `id` metnidir (`created_by`). İki veritabanı arasında yabancı anahtar yoktur.
 - Drizzle 1.0'a geçiş kolay kalsın diye `relations()` ve `drizzle-valibot` kullanılmaz.
 
+## Kodun yapısı
+
+| Klasör (`src/lib/glc/`) | İşi                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `engine/`               | Hesap motoru. Veritabanını ve ekranı bilmez; 36 onaylı senaryoyla sınanır                  |
+| `sheets/`               | Giriş ekranlarının kolon tanımı. Tablo, form, şablon, yükleme ve doğrulama bundan üretilir |
+| `server/`               | Kayıt, veri kapsamı, hesaplama, onay, raporlar, saklama süresi                             |
+| `remotes/`              | Ekranların uçları                                                                          |
+| `starter/`              | Başlangıç setleri, yasal tutar paketleri (`legal/<yıl>.json`), uydurma örnek veri          |
+| `i18n/`                 | İngilizce çeviri. Anahtar Türkçe metnin kendisidir; eksiği `i18n.test.ts` yakalar          |
+
+Yeni kolon eklemek için `sheets/definitions.ts` içindeki tanım ve `schema.ts` yeterlidir. Yeni yılın yasal tutarları `starter/legal/` altına yeni dosya olarak eklenir.
+
+Hesap sunucu sürecinde arka planda çalışır. 4.983 kişi, 16 ay ve sonraki 4 yıl (3,3 milyon satır) geliştirme bilgisayarında 30 saniye sürdü, uygulama en çok 394 MB bellek kullandı.
+
 ## Canlıya alma
 
 `docker-compose-production.yml` uygulama, PocketBase ve PostgreSQL'i kurar. `.env.production` içindeki `ORIGIN` kendi adresiniz olmalıdır.
@@ -87,14 +109,34 @@ POSTGRES_PASSWORD=... docker compose -f docker-compose-production.yml up -d --bu
 
 Coolify'da Docker Compose kaynağı olarak bu dosya seçilir ve `POSTGRES_PASSWORD` değişkeni girilir.
 
+`.env.production` içindeki `GLC_REMOVE_DEMO=1` ilk kurulumda parolaları herkese açık hazır hesapları kapatır, altyapının tanıtım menülerini gizler ve Ayarlar'ı yönetici rollerine bırakır. Uygulama veritabanına `PGUSER` (`glc_app`) ile bağlanır: okur ve yazar, tablo oluşturamaz ya da silemez. Tabloları açılışta `PGOWNER` kurar.
+
+### İlk yönetici
+
+Hazır hesap gelmez. PocketBase paneline girecek süper kullanıcı sunucuda açılır:
+
+```bash
+docker exec c_pocketbase_glc /pb/pocketbase superuser upsert eposta@kurum.com 'uzun-bir-parola'
+```
+
+Panel yalnızca `127.0.0.1:8298`'dedir; SSH tüneliyle girilir: `ssh -L 8298:127.0.0.1:8298 sunucu`, ardından <http://localhost:8298/_/>. Orada [ilk kullanıcılar](#ilk-kullanıcılar) açılır.
+
+### Yerelde canlı provası
+
+`npm run slc:production:docker` aynı imajları <http://localhost:5757> adresinde açar. Verisi ayrıdır ve hazır hesap gelmez; süper kullanıcı komutunda konteyner adı `c_pocketbase_glc_yerel`, panel portu `8297`'dir.
+
 ### Gerçek veriden önce
 
-Bu maddeler henüz tamamlanmadı; gerçek ücret verisi girilmeden önce kapatılmalıdır.
+- [ ] **Yedek:** PocketBase kendi panelinden, PostgreSQL her gece `pg_dump` ile yedeklenir; yedekler şifrelenip sunucu dışına kopyalanır ve ayda bir geri yükleme denenir.
 
-- [ ] **Hazır hesaplar:** parolaları herkese açık demo kullanıcı ve PocketBase süper kullanıcısı silinir ya da parolaları değiştirilir ([ayrıntı](../tr/d05_deployment.md#hazır-hesaplar-ilk-iş)).
-- [ ] **"Herkes" rolü** çoğu kaynakta her işleme izinli gelir; daraltılır.
-- [ ] **Giriş sayfası** demo hesabını hazır doldurur; kaldırılır.
-- [ ] **Veritabanı kullanıcısı:** uygulama veritabanı sahibi olarak bağlanır; yalnızca okuma ve yazma yetkili ikinci bir kullanıcıya geçilir.
-- [ ] **Yedek:** PocketBase kendi panelinden, PostgreSQL her gece `pg_dump -Fc` ile yedeklenir; yedekler şifrelenip sunucu dışına kopyalanır ve geri yükleme denenir.
+  ```bash
+  docker exec c_postgres_glc_canli pg_dump -U glc -Fc glc > glc.dump
+  docker exec -i c_postgres_glc_canli pg_restore -U glc -d glc --clean --if-exists < glc.dump
+  ```
+
+- [ ] **İstek sınırı:** PocketBase panelinde açılır ([ayrıntı](../tr/d05_deployment.md#rate-limiting-istek-sınırı)).
+- [ ] **İki adımlı giriş** henüz yoktur; altyapının giriş sayfasına eklenmelidir. O zamana kadar uygulamanın önüne ek bir doğrulama katmanı koyun (örneğin Cloudflare Access).
+- [ ] **Giriş sayfası** silinmiş demo hesabının bilgilerini hazır gösterir. Giriş yapılamaz ama kaldırılması altyapıda bekleyen bir iştir.
+- [ ] **Saklama süresi** Veri kapsamı ekranında kurumun kuralına göre ayarlanır.
 
 Gerçek personel verisi hiçbir zaman depoya, teste, ekran görüntüsüne ya da yapay zekâ aracına girmez.
