@@ -28,12 +28,11 @@ export async function blockersOf(tx: Transaction | typeof db, version: VersionIn
 		.from(entries)
 		.where(and(eq(entries.versionId, version.id), eq(entries.pending, true)))
 		.groupBy(entries.kind);
-	for (const p of pending)
-		out.push({
-			message: p.kind === 'recurring' ? 'Kontrol bekleyen yinelenen ödeme: {count}' : 'Kontrol bekleyen yemek ve sigorta: {count}',
-			params: { count: p.n },
-			href: p.kind === 'recurring' ? `${H}/hesap/yinelenen` : `${H}/hesap/yemek-sigorta`
-		});
+	const waiting = (recurring: boolean) => pending.filter((p) => (p.kind === 'recurring') === recurring).reduce((a, p) => a + p.n, 0);
+	const recurring = waiting(true);
+	const other = waiting(false);
+	if (recurring) out.push({ message: 'Kontrol bekleyen yinelenen ödeme: {count}', params: { count: recurring }, href: `${H}/hesap/yinelenen` });
+	if (other) out.push({ message: 'Kontrol bekleyen yemek ve sigorta: {count}', params: { count: other }, href: `${H}/hesap/yemek-sigorta` });
 
 	const uncoded = await tx
 		.selectDistinct({ name: resultItems.name })

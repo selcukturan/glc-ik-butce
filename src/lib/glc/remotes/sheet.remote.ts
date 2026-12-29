@@ -3,6 +3,8 @@ import * as v from 'valibot';
 import { requirePermission } from '#lib/server/acl.js';
 import { writeDownload } from '../server/audit.js';
 import { db } from '../server/db/index.js';
+import { guard } from '../server/guard.js';
+import { lastUpload, previewRow as runPreviewRow, undoUpload as runUndo } from '../server/preview.js';
 import { STORES } from '../server/sheets/index.js';
 import {
 	applyUpload as runApply,
@@ -53,6 +55,25 @@ export const deleteRows = command(v.object({ screen, rows: removeSchema }), asyn
 	await getScreen(args.screen).refresh();
 });
 
+/** Kaydetmeden önce: giriş kime ne kadar yazacak, kim hariç kalacak */
+export const previewRow = command(v.object({ screen, row: rowSchema }), async (args) => {
+	await requirePermission(args.screen, 'list'); // 🔒
+	return guard(() => runPreviewRow(STORES[args.screen], args.row));
+});
+
+export const getLastUpload = query(screen, async (key) => {
+	await requirePermission(key, 'list'); // 🔒
+	return guard(() => lastUpload(STORES[key]));
+});
+
+/** Son yüklemenin eklediği satırları siler */
+export const undoUpload = command(v.object({ screen, versionId: v.number(), batch: v.pipe(v.string(), v.maxLength(40)) }), async (args) => {
+	await requirePermission(args.screen, 'delete'); // 🔒
+	const count = await guard(() => runUndo(STORES[args.screen], args));
+	await Promise.all([getScreen(args.screen).refresh(), getLastUpload(args.screen).refresh()]);
+	return count;
+});
+
 export const previewUpload = command(v.object({ screen, upload: uploadSchema }), async (args) => {
 	await requirePermission(args.screen, 'create'); // 🔒
 	return runPreview(STORES[args.screen], args.upload);
@@ -63,7 +84,7 @@ export const applyUpload = command(v.object({ screen, upload: uploadSchema }), a
 	await requirePermission(args.screen, 'create'); // 🔒
 	await requirePermission(args.screen, 'update'); // 🔒
 	const result = await runApply(STORES[args.screen], args.upload);
-	if (!result.errors.length) await getScreen(args.screen).refresh();
+	if (!result.errors.length) await Promise.all([getScreen(args.screen).refresh(), getLastUpload(args.screen).refresh()]);
 	return result;
 });
 

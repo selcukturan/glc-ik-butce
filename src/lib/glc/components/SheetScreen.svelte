@@ -16,10 +16,11 @@
 	import { monthRange } from '../engine/month.js';
 	import { cellText, errorText, isNumeric } from '../format.js';
 	import { g } from '../i18n/index.js';
-	import { applyUpload, approveRows, createRow, deleteRows, getScreen, logExport, previewUpload, updateRow } from '../remotes/sheet.remote.js';
+	import { applyUpload, approveRows, createRow, deleteRows, getLastUpload, getScreen, logExport, previewUpload, undoUpload, updateRow } from '../remotes/sheet.remote.js';
 	import { SCREENS } from '../sheets/definitions.js';
-	import { columnsOf, fold, monthLabel, parseMonth, type Column, type ListedRow, type Row, type SheetDef } from '../sheets/types.js';
+	import { columnsOf, fold, monthLabel, parseMonth, type Column, type ListedRow, type Row, type RowError, type SheetDef } from '../sheets/types.js';
 	import { screenSheets, writeWorkbook } from '../sheets/workbook.js';
+	import EntryPreview from './EntryPreview.svelte';
 	import RowForm from './RowForm.svelte';
 	import UploadDialog from './UploadDialog.svelte';
 	import VersionBar from './VersionBar.svelte';
@@ -111,6 +112,24 @@
 			await logExport({ screen, versionId: data!.version?.id ?? null, rows: Object.values(all).reduce((a, r) => a + r.length, 0) });
 			downloadXlsx(await writeWorkbook(screenSheets(def, period, data!.options, all)), fileName(''));
 		});
+	/** Kapsamlı ödeme girişleri: dağılım önizlenir, son yükleme geri alınır */
+	const isEntry = (s: SheetDef) => s.columns.some((c) => c.key === 'companyId') && s.columns.some((c) => c.key === 'jobTypeId') && screen.startsWith('butce.hesap.');
+	const last = $derived(def.sheets.some(isEntry) ? getLastUpload(screen).current : null);
+	const undo = async () => {
+		const { batch, count } = last!;
+		if (
+			await confirm({
+				message: g('Son yüklemenin eklediği {count} kayıt silinsin mi? Yüklemenin güncellediği eski kayıtlar değişmez.', { count }),
+				yes: g('Yüklemeyi geri al'),
+				no: t('close'),
+				danger: true
+			})
+		)
+			await work(async () => {
+				const n = await undoUpload({ screen, versionId: data!.version!.id, batch });
+				toaster.success(g('{count} kayıt silindi', { count: n }));
+			});
+	};
 	const open = (key: string) => {
 		active = key;
 		table?.helpers.clearSelection();
@@ -141,6 +160,10 @@
 			}))
 	]);
 </script>
+
+{#snippet entryPreview({ cells, onErrors }: { cells: () => Row; onErrors: (errors: RowError[]) => void })}
+	<EntryPreview {screen} sheet={active} versionId={data!.version!.id} id={drawer.cmd === 'create' ? null : drawer.id} {cells} {onErrors} />
+{/snippet}
 
 {#snippet closeButton()}
 	<input.Button icon="close" iconOnly label={t('close')} class="rounded-full!" variant="ghost" color="neutral" onclick={drawer.close} />
@@ -189,6 +212,9 @@
 					</button>
 				{/if}
 				{@render extraActions?.(worker)}
+				{#if allow.delete && last}
+					<button type="button" class="slc-btn-ghost h-9 px-3" disabled={worker.busy} onclick={undo}>{g('Yüklemeyi geri al')}</button>
+				{/if}
 				{#if allow.create && allow.update}
 					{@render tool(g('Şablon'), 'download', template)}
 					{@render tool(g('Yükle'), 'file', () => upload?.pick())}
@@ -272,7 +298,15 @@
 			{#if data && drawer.cmd === 'create' && allow.create}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={t('create')}>{@render closeButton()}</DrawerFormContent.Header>
-					<RowForm {columns} {months} options={data.options} save={(cells) => save(null, cells)} onChange={drawer.setChanged} onClose={drawer.close} />
+					<RowForm
+						{columns}
+						{months}
+						options={data.options}
+						save={(cells) => save(null, cells)}
+						onChange={drawer.setChanged}
+						onClose={drawer.close}
+						extra={isEntry(sheet) ? entryPreview : undefined}
+					/>
 				</DrawerFormContent>
 			{:else if data && (drawer.cmd === 'update' || drawer.cmd === 'view')}
 				{const row = $derived(byId.get(drawer.id))}
@@ -291,6 +325,7 @@
 								save={(cells) => save(drawer.id, cells)}
 								onChange={drawer.setChanged}
 								onClose={drawer.close}
+								extra={isEntry(sheet) && !readonly ? entryPreview : undefined}
 							/>
 						{/key}
 					{:else}

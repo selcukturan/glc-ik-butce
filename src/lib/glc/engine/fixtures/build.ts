@@ -93,23 +93,25 @@ const ITEMS = ['sgk', 'unemployment', 'i:treasury', 'i:disabled', 'i:rd_sgk', 'i
 /** Ödeme türü kendi kimliğiyle, paylar 101'den başlayarak */
 export const itemId = (key: string) => (key.startsWith('p:') ? Number(key.slice(2)) : 101 + ITEMS.indexOf(key));
 
-export function run(o: Partial<BudgetInput> & Pick<BudgetInput, 'persons' | 'entries'>) {
-	const input: BudgetInput = {
-		firstMonth: 202601,
-		lastMonth: 202612,
-		followingYears: 0,
-		legal: () => LEGAL_2026,
-		workdays: {},
-		types: TYPES,
-		raises: [],
-		noBulkOvertime: [],
-		weights: [],
-		limitYearlyOvertime: false,
-		incentives: [{ companyId: 'c1', kind: 'treasury', value: 20_000, from: '2026-01-01', to: null }],
-		resolve: (item) => ({ id: itemId(item), budgetCodeId: 1 }),
-		inflation: () => 0,
-		...o
-	};
+type Given = Partial<BudgetInput> & Pick<BudgetInput, 'persons' | 'entries'>;
+export const inputOf = (o: Given): BudgetInput => ({
+	firstMonth: 202601,
+	lastMonth: 202612,
+	followingYears: 0,
+	legal: () => LEGAL_2026,
+	workdays: {},
+	types: TYPES,
+	raises: [],
+	noBulkOvertime: [],
+	weights: [],
+	limitYearlyOvertime: false,
+	incentives: [{ companyId: 'c1', kind: 'treasury', value: 20_000, from: '2026-01-01', to: null }],
+	resolve: (item) => ({ id: itemId(item), budgetCodeId: 1 }),
+	inflation: () => 0,
+	...o
+});
+export function run(o: Given) {
+	const input = inputOf(o);
 	const budget = prepareBudget(input);
 	const people = input.persons.map((_, i) => budget.person(i));
 	const loose = budget.unassigned();

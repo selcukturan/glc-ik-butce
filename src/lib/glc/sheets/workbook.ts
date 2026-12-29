@@ -236,8 +236,8 @@ export function findHeader(sheet: XlsxSheet, headers: string[]): { row: number; 
 /** Başlık '09.2027' Excel'de 9,2027 sayısına dönüşmüş olabilir */
 const monthHeader = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(4).padStart(7, '0'));
 
-/** Dosyayı okur; sayfalar adıyla, sütunlar başlığıyla bulunur. Tanınmayan sayfa ve sütunlar yok sayılır. */
-export async function readWorkbook(file: Blob, sheets: SheetDef[], period: PeriodInfo | null): Promise<UploadSheets> {
+/** Dosyayı okur; sayfalar adıyla, sütunlar başlığıyla bulunur. Tanınmayan sayfalar atlanır, tanınmayan sütunlar `ignored` listesine yazılır. */
+export async function readWorkbook(file: Blob, sheets: SheetDef[], period: PeriodInfo | null, ignored: string[] = []): Promise<UploadSheets> {
 	const book = await readXlsx(file);
 	const byName = new Map(book.sheets.map((s) => [normalizeHeader(s.name), s]));
 	const out: UploadSheets = {};
@@ -250,6 +250,12 @@ export async function readWorkbook(file: Blob, sheets: SheetDef[], period: Perio
 		if (missing.length)
 			throw new WorkbookError('"{sheet}" sayfasında zorunlu sütunlar yok: {columns}', { sheet: def.name, columns: missing.map((c) => c.header).join(', ') });
 		const idAt = index.get(normalizeHeader(ID_HEADER));
+		// Dönem dışındaki ay gibi, dolu olup okunmayan sütunlar sessizce atlanmaz
+		const read = new Set(index.values());
+		sheet.rows[row].forEach((h, i) => {
+			if (h !== null && String(h).trim() !== '' && !read.has(i) && sheet.rows.some((r, n) => n > row && r[i] !== null && r[i] !== undefined))
+				ignored.push(`${def.name}: ${h}`);
+		});
 		const rows: UploadSheets[string] = [];
 		for (let r = row + 1; r < sheet.rows.length; r++) {
 			const cells: Row = {};

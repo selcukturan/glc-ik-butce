@@ -76,6 +76,7 @@ const coded = (rows: { id: number; code: string; name: string }[]) => {
 };
 
 export const INSURANCE_KINDS = ['health', 'life', 'pension'] as const;
+const INSURANCE_NAMES: Record<string, string> = { health: 'Özel sağlık', life: 'Hayat ve ferdi kaza', pension: 'Bireysel emeklilik' };
 export const SHARE_ITEMS: [string, string][] = [
 	['sgk', 'İşveren SGK payı'],
 	['unemployment', 'İşveren işsizlik payı'],
@@ -114,14 +115,17 @@ const LOADERS: Record<RefName, (ctx: Context, refs: Refs) => Promise<RefTable>> 
 		const rows = await db.select().from(paymentTypes).where(eq(paymentTypes.group, 'recurring')).orderBy(asc(paymentTypes.name));
 		return types(rows.filter((t) => t.kind !== 'meal' && !(INSURANCE_KINDS as readonly string[]).includes(t.kind)));
 	},
-	insuranceTypes: async () =>
-		types(
-			await db
-				.select()
-				.from(paymentTypes)
-				.where(inArray(paymentTypes.kind, [...INSURANCE_KINDS]))
-				.orderBy(asc(paymentTypes.name))
-		),
+	insuranceTypes: async () => {
+		const table = new RefTable();
+		const rows = await db
+			.select()
+			.from(paymentTypes)
+			.where(inArray(paymentTypes.kind, [...INSURANCE_KINDS]))
+			.orderBy(asc(paymentTypes.name));
+		// Onaylı şablonlarda sigortanın kısa adı yazar
+		for (const t of rows) table.add(t.id, t.name, t.name, [INSURANCE_NAMES[t.kind]]);
+		return table;
+	},
 	extraTypes: async () => {
 		const rows = await db.select().from(paymentTypes).where(eq(paymentTypes.group, 'extra')).orderBy(asc(paymentTypes.name));
 		return types(rows.filter((t) => t.kind !== 'overtime' && t.kind !== 'bonus'));

@@ -90,7 +90,7 @@ export function prepareBudget(input: BudgetInput) {
 	const overtimeTypes = input.types.filter((t) => t.kind === 'overtime').map((t) => t.id);
 
 	// Aylık kişi listesi: ayda en az bir gün çalışan ve ücreti olan kişiler
-	const days: number[][] = persons.map((p) => months.map((m) => paidDays(m, p.hireDate, p.exitDate, p.away)));
+	const days: number[][] = persons.map((p) => months.map((m) => p.days ?? paidDays(m, p.hireDate, p.exitDate, p.away)));
 	const noWage: (YM | null)[] = persons.map(() => null);
 	const active: Active[][] = months.map((m, k) => {
 		const list: Active[] = [];
@@ -233,7 +233,8 @@ export function prepareBudget(input: BudgetInput) {
 			sgkDays,
 			previousTaxBase: startingTaxBase(m, state.taxBase),
 			carry1: full ? 0 : state.carry1,
-			carry2: full ? 0 : state.carry2
+			carry2: full ? 0 : state.carry2,
+			taxDeduction: p.taxDeduction
 		};
 		const premiumBefore = monthOf(m) === 1 ? 0 : state.premium;
 
@@ -561,7 +562,13 @@ export function prepareBudget(input: BudgetInput) {
 		return [...lines.map(plain), ...project(lines.filter((l) => l.month >= budgetYearStart))];
 	}
 
-	return { months, warnings, count: persons.length, person, unassigned, hoursOf: (i: number) => hours.get(i), activeIn: (k: number) => active[k] };
+	/** Kişinin yalnızca ilk ayının bordrosu: icmal kontrolü */
+	const payslip = (i: number): MonthResult | null => {
+		const { taxBase, carry1, carry2 } = persons[i];
+		return days[i][0] === 0 ? null : personMonth(i, 0, { taxBase, carry1, carry2, premium: 0 }, false).result;
+	};
+
+	return { months, payslip, winner, warnings, count: persons.length, person, unassigned, hoursOf: (i: number) => hours.get(i), activeIn: (k: number) => active[k] };
 }
 
 const plain = (l: Line): Line => ({

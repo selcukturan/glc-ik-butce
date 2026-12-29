@@ -359,6 +359,16 @@ async function writeContext(stores: Store[], wanted: number | null): Promise<Con
 
 export type SaveResult = { errors: RowError[] };
 
+/** Satırı kaydetmeden denetler; kaydedilecek değerleri döner */
+export async function checkRow(screen: ScreenStore, args: RowArgs): Promise<{ store: Store; ctx: Context; errors: RowError[]; values: Values }> {
+	const store = storeOf(screen, args.sheet);
+	const ctx = await writeContext([store], args.versionId);
+	const refs = await loadRefs(ctx, refNames(store));
+	const { errors, create, update } = await checkRows(store, ctx, refs, [{ line: 0, id: args.id, cells: args.cells }], false);
+	const [existing] = args.id === null ? [] : await readRecords(store, ctx, [args.id]);
+	return { store, ctx, errors: errors.map(({ column, message, params }) => ({ column, message, params })), values: { ...existing, ...(create[0] ?? update[0])?.values } };
+}
+
 export function saveRow(screen: ScreenStore, args: RowArgs): Promise<SaveResult> {
 	return guard(async () => {
 		const store = storeOf(screen, args.sheet);

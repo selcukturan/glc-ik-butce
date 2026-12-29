@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { t } from '#lib/app/localization/index.js';
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import { cellText, errorText, fromPercent, toPercent } from '../format.js';
@@ -20,8 +20,10 @@
 		save: (cells: Row) => Promise<RowError[]>;
 		onChange: (changed: boolean) => void;
 		onClose: () => void;
+		/** Alanların altında: formdaki değerler ve hataların yazılacağı yer */
+		extra?: Snippet<[{ cells: () => Row; onErrors: (errors: RowError[]) => void }]>;
 	};
-	const { columns, row, months, options, readonly = false, alwaysSave = false, save, onChange, onClose }: Props = $props();
+	const { columns, row, months, options, readonly = false, alwaysSave = false, save, onChange, onClose, extra }: Props = $props();
 
 	const start = untrack(() => Object.fromEntries(columns.map((c): [string, Cell] => [c.key, row ? (row[c.key] ?? null) : (c.initial ?? null)])));
 	const cells = $state<Row>({ ...start });
@@ -190,6 +192,7 @@
 				{/each}
 			</div>
 		{/if}
+		{@render extra?.({ cells: () => $state.snapshot(cells), onErrors: (list) => (errors = list) })}
 	</div>
 	<div class="text-danger-text border-line border-t px-4 py-2 text-sm empty:hidden" role="alert">
 		{#if failure}<p>{failure}</p>{/if}

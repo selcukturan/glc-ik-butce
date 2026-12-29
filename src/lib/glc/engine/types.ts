@@ -42,6 +42,10 @@ export interface EnginePerson {
 	carry2: number;
 	/** Bütçe dışı aralıklar */
 	away: DateRange[];
+	/** Bordro icmali kontrolü: ödenen gün (30 üzerinden) tarihlerden bulunmaz, icmaldeki gün kullanılır */
+	days?: number;
+	/** Bordro icmali kontrolü: engellilik indirimi ve matrahtan diğer indirimler */
+	taxDeduction?: number;
 	incentives: { kind: IncentiveKind; until: string | null; rdTime: number; education: number }[];
 }
 

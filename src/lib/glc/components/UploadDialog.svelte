@@ -22,6 +22,7 @@
 	let picker = $state<HTMLInputElement>();
 	let name = $state('');
 	let sheets: UploadSheets = {};
+	let ignored = $state<string[]>([]);
 	let result = $state<UploadPreview>();
 	let failure = $state('');
 	let busy = $state(false);
@@ -53,9 +54,12 @@
 		if (!file) return;
 		name = file.name;
 		result = undefined;
+		ignored = [];
 		void dialog?.show();
 		await run(async () => {
-			sheets = await readWorkbook(file, screen.sheets, period);
+			const skipped: string[] = [];
+			sheets = await readWorkbook(file, screen.sheets, period, skipped);
+			ignored = skipped;
 			return preview(sheets);
 		});
 		picker!.value = '';
@@ -98,6 +102,9 @@
 						{/each}
 					</tbody>
 				</table>
+				{#if ignored.length}<p class="text-warning-text mt-2">
+						{g('Tanınmayan ya da dönem dışında kalan sütunlar okunmadı: {names}', { names: ignored.join(', ') })}
+					</p>{/if}
 				{#each result.notices as n, i (i)}<p class="text-warning-text mt-2">{g(n.message, n.params)}</p>{/each}
 				{#if result.errors.length}
 					<h3 class="text-danger-text mt-4 font-semibold">
