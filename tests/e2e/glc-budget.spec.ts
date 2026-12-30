@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { sampleDefinitions, sampleInputs, SAMPLE_PERIOD } from '../../src/lib/glc/starter/sample';
-import { db, pickFile, pickPayroll, removeCreatedBy, roleByLabel, rows, uploadSheets, urlOf } from './helpers/glc';
+import { db, pickFile, pickPayroll, removeCreatedBy, roleByLabel, rows, setFile, uploadSheets, urlOf } from './helpers/glc';
 import { api, createUser, list, loginAs, remove, roleOf, superuserLogin } from './helpers/pb-admin';
 
 // Bütçenin baştan sona akışı, uydurma örnek veriyle: tanım, veri kapsamı, dönem, yükleme, hesap, onay, yayın ve rapor.
@@ -201,8 +201,16 @@ test('hatalı dosyanın hiçbir satırı kaydedilmez, hata satırıyla gösteril
 	await dialog(page).getByRole('button', { name: 'Kapat' }).click();
 
 	// Doğru yükleme topluca geri alınır
-	await uploadSheets(page, 'butce.hesap.ek', PERIOD, { extra: [good, { ...good, personId: '00002' }] });
+	await uploadSheets(page, 'butce.hesap.ek', PERIOD, {
+		extra: [
+			{ ...good, id: ' ' },
+			{ ...good, personId: '00002' }
+		]
+	});
 	expect(await count('entries', v.id)).toBe(before + 2);
+	// Aynı anda yapılan iki yükleme aynı işareti almaz
+	const [{ batch }] = await rows<{ batch: string }>('select batch from entries where version_id = $1 and batch is not null order by batch desc limit 1', [v.id]);
+	expect(batch).toMatch(/^\d{4}-\d\d-\d\dT.+Z-[0-9a-f]{8}$/);
 	await page.getByRole('button', { name: 'Yüklemeyi geri al' }).click();
 	await dialog(page).getByRole('button', { name: 'Yüklemeyi geri al' }).click();
 	await expect.poll(() => count('entries', v.id)).toBe(before);
@@ -378,6 +386,23 @@ test('hesaplanır; girdi değişince eskir ve onaya gönderilemez; özet satırl
 	await calculate(page);
 	await expect(page.getByTestId('blockers')).toContainText(APPROVAL_SCOPE);
 	await expect(page.getByTestId('calc')).not.toContainText('kişi');
+	// Kontrol bekleyenlerden yalnızca kapsamdakiler sayılır
+	const waiting = page.getByTestId('blockers').getByText('Kontrol bekleyen yinelenen ödeme');
+	const setPending = (sign: '=' | '<>', pending: boolean) =>
+		rows(
+			`update entries set pending = $3 where id = (select e.id from entries e join persons p on p.id = e.person_id
+				where e.version_id = $1 and e.kind = 'recurring' and p.company_id ${sign} $2 order by e.id limit 1)`,
+			[v.id, mine.id, pending]
+		);
+	await setPending('<>', true);
+	await page.reload();
+	await expect(page.getByTestId('blockers')).toContainText(APPROVAL_SCOPE);
+	await expect(waiting).toHaveCount(0);
+	await setPending('=', true);
+	await page.reload();
+	await expect(waiting).toContainText(': 1');
+	await setPending('<>', false);
+	await setPending('=', false);
 	// Kapsam dışındaki girişin uyarısı ne ekranda ne sunucunun yanıtındadır
 	const [foreign] = await rows<{ id: number }>('select e.id from entries e join persons p on p.id = e.person_id where e.version_id = $1 and p.company_id <> $2 limit 1', [
 		v.id,
@@ -455,6 +480,10 @@ test('onaylayan geri gönderir, sonra yayına alır; yayındaki versiyon değiş
 	await preparer.getByRole('tab', { name: 'Tahmini artış' }).click();
 	await expect(preparer.getByTestId('version-bar')).toBeVisible();
 	await expect(preparer.getByRole('button', { name: 'Oluştur', exact: true })).toHaveCount(0);
+	// Kilitli versiyonun sayfası dosyada da olsa önizlemede reddedilir
+	await setFile(preparer, 'butce.parametre.yasal', PERIOD, { estimates: [{ year: 2028, rate: 0.3 }] });
+	await expect(dialog(preparer).getByRole('alert')).toContainText('Versiyon kilitli');
+	await expect(preparer.getByTestId('upload-summary')).toHaveCount(0);
 });
 
 test('rapor kullanıcısı yalnızca kendi şirketini görür, kişi bazlı raporu görmez', async ({ browser }) => {
@@ -503,12 +532,12 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 	expect(second.status).toBe('draft');
 	for (const table of ['persons', 'entries', 'raises', 'workdays', 'inflation_rates']) expect(await count(table, second.id), table).toBe(await count(table, first.id));
 
-	// Sicilsiz kişi ve işe alım aynı dosyada: geçici siciller çakışmaz
+	// Sicilsiz kişi, elle yazılmış geçici sicil ve işe alım aynı dosyada: geçici siciller çakışmaz
 	const [, sample] = sampleInputs(TAG).find(([screen]) => screen === 'butce.veri.personel')!;
 	const { code: _, ...unnamed } = sample.persons[1];
-	await uploadSheets(page, 'butce.veri.personel', PERIOD, { persons: [unnamed], hires: [{ ...sample.hires[0], people: 2 }] });
+	await uploadSheets(page, 'butce.veri.personel', PERIOD, { persons: [unnamed, { ...unnamed, code: 'YENI-0005' }], hires: [{ ...sample.hires[0], people: 2 }] });
 	expect(await rows(`select code from persons where version_id = $1 and code like 'YENI-%' order by code`, [second.id])).toEqual(
-		[1, 2, 3, 4, 5, 6].map((n) => ({ code: `YENI-000${n}` }))
+		[1, 2, 3, 5, 6, 7, 8].map((n) => ({ code: `YENI-000${n}` }))
 	);
 
 	// Bordro icmali: tam tutarlar kontrol bekleyen ödeme olarak taşınır, icmal silinince gider
@@ -602,6 +631,80 @@ test('kilitli versiyonu olan dönemin tarihi değişmez; değişince taslağın 
 		await expect(dialog(page)).toHaveCount(0);
 		expect(await rows('select stale from versions where scenario_id = $1', [s.id])).toEqual([{ stale: true }]);
 	} finally {
+		await rows('delete from budget_periods where id = $1', [p.id]);
+	}
+});
+
+test('hesap sürerken arındırılmaz; karşılaştırmada güncel olmayan versiyonun adı yazar', async ({ browser }) => {
+	const page = await as(browser, 'preparer');
+	const admin = await as(browser, 'admin');
+	const [published] = await versionsOf();
+	const name = `Eski${TAG}`;
+	const settings = await rows<{ key: string; value: unknown }>('select key, value from glc_settings');
+	// 100 yıllık süre yalnızca bu dönemi kapsar, başka bütçeye dokunmaz
+	const [p] = await rows<{ id: number }>(
+		'insert into budget_periods (name, last_payroll_month, first_month, last_month) values ($1, 190012, 190101, 190112) returning id',
+		[name]
+	);
+	try {
+		const [s] = await rows<{ id: number }>(`insert into scenarios (period_id, name) values ($1, 'Eski senaryo') returning id`, [p.id]);
+		const [v] = await rows<{ id: number }>('insert into versions (scenario_id, no, created_by) values ($1, 1, $2) returning id', [s.id, ids.preparer]);
+		await rows(`insert into result_items (version_id, item, name, account_code, account_name, budget_code, budget_name) values ($1, 'x', 'x', 'x', 'x', 'x', 'x')`, [
+			v.id
+		]);
+
+		const columns = 'company_id, code, name, hire_date, organization_id, cost_center1_id, rate1, job_id, job_type_id, class_id, work_type_id, weekly_hours, part_ratio';
+		await rows(`insert into persons (version_id, ${columns}) select $1, ${columns} from persons where version_id = $2 order by id limit 1`, [v.id, published.id]);
+
+		await page.goto(`${urlOf('butce.rapor.rapor')}?versiyon=${published.id}`);
+		await expect(page.getByTestId('report')).toBeVisible();
+		await expect(page.getByText('Hesap güncel değil')).toHaveCount(0);
+		await page.getByRole('tab', { name: 'Versiyon karşılaştırma' }).click();
+		await page.getByRole('combobox', { name: 'Karşılaştırılan versiyon' }).click();
+		await page.getByRole('option', { name }).click();
+		await expect(page.getByText('Hesap güncel değil: Eski senaryo v1')).toBeVisible();
+
+		await forceScope('admin', {});
+		await admin.goto(urlOf('butce.yonetim.kapsam'));
+		const years = admin.getByLabel('Kişi verisi saklama süresi, yıl (0: sınırsız)');
+		await years.fill('99');
+		await years.fill('100');
+		await admin.getByRole('button', { name: 'Kaydet', exact: true }).click();
+		await expect(admin.getByRole('button', { name: 'Kaydet', exact: true })).toHaveCount(0);
+		await expect(admin.getByTestId('expired')).toHaveText(new RegExp(`: ${name}, Eski senaryo v1 `));
+		const clean = async () => {
+			await admin.getByRole('button', { name: 'Kişilerden arındır' }).click();
+			await dialog(admin).getByRole('button', { name: 'Arındır', exact: true }).click();
+		};
+
+		await rows('insert into user_versions (user_id, version_id) values ($1, $2) on conflict (user_id) do update set version_id = excluded.version_id', [
+			ids.preparer,
+			v.id
+		]);
+		await page.goto(urlOf('butce.hesap.hesaplama'));
+		await expect(page.getByRole('button', { name: 'Hesapla', exact: true })).toBeEnabled();
+		const client = await db.connect();
+		try {
+			// Hesap, girdileri okurken bu kilitte bekler
+			await client.query('begin');
+			await client.query('lock table raises in access exclusive mode');
+			await page.getByRole('button', { name: 'Hesapla', exact: true }).click();
+			await expect.poll(async () => (await client.query(`select 1 from calc_runs where version_id = $1 and status = 'running'`, [v.id])).rowCount).toBe(1);
+			await clean();
+			await expect(admin.getByText('Hesap sürüyor, bitmesini bekleyin.').first()).toBeVisible();
+		} finally {
+			await client.query('rollback');
+			client.release();
+		}
+		await expect.poll(async () => (await rows(`select 1 from calc_runs where version_id = $1 and status = 'running'`, [v.id])).length).toBe(0);
+		await clean();
+		await expect.poll(async () => (await rows('select status from versions where id = $1 and anonymized_at is not null', [v.id]))[0]?.status).toBe('archived');
+		expect(await count('persons', v.id)).toBe(0);
+		expect(await count('persons', published.id)).toBeGreaterThan(0);
+	} finally {
+		await rows('delete from glc_settings');
+		for (const { key, value } of settings) await rows('insert into glc_settings (key, value) values ($1, $2)', [key, JSON.stringify(value)]);
+		await forceScope('admin', null);
 		await rows('delete from budget_periods where id = $1', [p.id]);
 	}
 });

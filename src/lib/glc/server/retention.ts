@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { writeAudit } from './audit.js';
+import { failLost } from './calc.js';
 import { getContext, UserError } from './context.js';
 import { db } from './db/index.js';
 import { budgetPeriods, calcRuns, entries, overtimeWeights, persons, resultLines, resultMonths, scenarios, versions } from './db/schema.js';
@@ -33,8 +34,11 @@ export async function anonymizeExpired(): Promise<number> {
 	const { retentionYears } = await getSettings();
 	const ids = (await expiredVersions()).map((r) => r.id);
 	if (!ids.length) return 0;
+	for (const id of ids) await failLost(id);
 	await db.transaction(async (tx) => {
-		const before = await tx.select().from(versions).where(inArray(versions.id, ids)).for('update');
+		// Hesap da aynı satırı kilitleyerek başlar: süren hesap silinen kişilerin satırlarını geri yazmasın
+		const before = await tx.select().from(versions).where(inArray(versions.id, ids)).for('no key update');
+		if (await tx.$count(calcRuns, and(inArray(calcRuns.versionId, ids), eq(calcRuns.status, 'running')))) throw new UserError('Hesap sürüyor, bitmesini bekleyin.');
 		const list = sql.join(ids, sql`, `);
 		for (const table of PERSONAL) {
 			const own = sql`select id::text from ${sql.identifier(table)} where version_id in (${list})`;

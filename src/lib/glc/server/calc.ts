@@ -37,7 +37,8 @@ export async function startCalculation(version: VersionInfo): Promise<void> {
 	void execute(run.id, version).finally(() => running.delete(run.id));
 }
 
-async function failLost(versionId: number): Promise<void> {
+/** Sunucu yeniden başlayınca yarım kalan hesabı kapatır */
+export async function failLost(versionId: number): Promise<void> {
 	const rows = await db
 		.select({ id: calcRuns.id })
 		.from(calcRuns)

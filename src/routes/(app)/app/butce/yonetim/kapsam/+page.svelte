@@ -74,6 +74,7 @@
 						<div class="w-20">
 							<input.Number
 								size="sm"
+								aria-label={g('Kişi verisi saklama süresi, yıl (0: sınırsız)')}
 								min="0"
 								max="100"
 								disabled={!editable}
@@ -85,6 +86,7 @@
 							<input.Button
 								size="sm"
 								label={g('Kaydet')}
+								loading={work.busy}
 								onclick={() => work.run(() => setSettings({ ...data.settings, retentionYears: retention ?? 0 }), t('toast_saved_title'))}
 							/>
 						{/if}

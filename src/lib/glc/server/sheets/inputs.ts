@@ -11,7 +11,7 @@ import {
 	RAISE_SCREEN,
 	RECURRING_SCREEN
 } from '../../sheets/definitions.js';
-import { monthLabel, type Row, type RowError } from '../../sheets/types.js';
+import { monthLabel, type Row, type RowError, type UploadSheets } from '../../sheets/types.js';
 import { writeAudit, type Change, type Transaction } from '../audit.js';
 import { personFilter, UserError, type Context } from '../context.js';
 import { db } from '../db/index.js';
@@ -53,14 +53,16 @@ function personInScope(ctx: Context, v: Values): boolean {
 	return s.all || s.companies.includes(v.companyId) || [v.costCenter1Id, v.costCenter2Id, v.costCenter3Id].some((c) => s.costCenters.includes(c));
 }
 
-/** YENI-0001, YENI-0002… Gerçek sicillerle karışmaz. */
+/** YENI-0001, YENI-0002… Gerçek sicillerle karışmaz. Aynı dosyada elle yazılmış geçici siciller de atlanır. */
 export async function nextTempCode(memo: Map<string, unknown>, versionId: number): Promise<string> {
 	const last = await cached(memo, 'tempCode', async () => {
 		const [row] = await db
 			.select({ n: sql<number>`coalesce(max(substring(${persons.code} from 6)::int), 0)`.mapWith(Number) })
 			.from(persons)
 			.where(and(eq(persons.versionId, versionId), sql`${persons.code} ~ '^YENI-[0-9]{1,8}$'`));
-		return { n: row.n };
+		const sheets = memo.get('uploadSheets') as UploadSheets | undefined;
+		const written = (sheets?.persons ?? []).map((r) => Number(/^YENI-([0-9]{1,8})$/.exec(String(r.cells.code ?? '').trim())?.[1] ?? 0));
+		return { n: written.reduce((a, b) => Math.max(a, b), row.n) };
 	});
 	return `YENI-${String(++last.n).padStart(4, '0')}`;
 }

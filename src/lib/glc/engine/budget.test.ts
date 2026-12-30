@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { limitHours } from './allocate.js';
-import { entry, extra, itemId, person, run, T, total, TYPES, wage } from './fixtures/build.js';
+import { prepareBudget } from './budget.js';
+import { entry, extra, inputOf, itemId, person, run, T, total, TYPES, wage } from './fixtures/build.js';
 import { INTERN, LEGAL_2026, RETIRED } from './fixtures/legal-2026.js';
 import { split, splitEqual } from './money.js';
 import { monthRange, paidDays } from './month.js';
@@ -454,6 +455,18 @@ describe('tutarlılık', () => {
 			entries: [...persons.map((p) => wage(p.id, 50_000)), extra(T.bonus, { 202601: 900 }, { method: 'unit', includePersons: [3] })]
 		});
 		expect(r.people.map((p) => total(p.lines, { item: T.bonus }))).toEqual([900, 0, 900]);
+	});
+	it('kişiye özel girişler çalışılmayan ayda yazılmaz; binlercesi hesabı yavaşlatmaz', () => {
+		const persons = Array.from({ length: 5_000 }, (_, i) => person(i + 1, i === 1 ? { exitDate: '2026-01-31' } : {}));
+		const wages = persons.map((p) => wage(p.id, 50_000));
+		const year = monthRange(202601, 202612);
+		const bonuses = persons.map((p) => extra(T.bonus, Object.fromEntries(year.map((m) => [m, p.id])), { scope: { personId: p.id } }));
+		const start = performance.now();
+		const budget = prepareBudget(inputOf({ persons, entries: [...wages, ...bonuses] }));
+		// Eski yöntem (her girişte bütün liste) 2 saniyeyi aşıyordu
+		expect(performance.now() - start).toBeLessThan(1_000);
+		const bonusOf = (i: number, month: number) => total(budget.person(i).lines, { month, item: T.bonus });
+		expect([bonusOf(0, 202602), bonusOf(1, 202601), bonusOf(1, 202602), bonusOf(4_999, 202602)]).toEqual([1, 2, 0, 5_000]);
 	});
 	it('kimseye yazılamayan giriş sessizce kaybolmaz', () => {
 		const r = run({

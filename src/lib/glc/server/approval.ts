@@ -1,7 +1,7 @@
 import { and, count, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { followingYears } from '../sheets/types.js';
 import { currentUserId, writeAudit, type Transaction } from './audit.js';
-import { getScope, requireFullScope, UserError, type VersionInfo } from './context.js';
+import { entryFilter, getScope, requireFullScope, type DataScope, UserError, type VersionInfo } from './context.js';
 import { db } from './db/index.js';
 import { budgetCodes, budgetPeriods, calcRuns, entries, inflationRates, resultItems, scenarios, versions } from './db/schema.js';
 import { getSettings } from './settings.js';
@@ -15,8 +15,11 @@ export interface Blocker {
 
 const H = '/app/butce';
 
-/** Versiyonun onaya gönderilmesini engelleyenler (plan: kontrol bekleyen, eksik kod, eksik oran, güncel olmayan hesap) */
-export async function blockersOf(tx: Transaction | typeof db, version: VersionInfo): Promise<Blocker[]> {
+/**
+ * Versiyonun onaya gönderilmesini engelleyenler (plan: kontrol bekleyen, eksik kod, eksik oran, güncel olmayan hesap).
+ * Kontrol bekleyenlerden yalnızca kapsamdakiler sayılır; onaya zaten yalnızca bütün verileri gören gönderir.
+ */
+export async function blockersOf(tx: Transaction | typeof db, version: VersionInfo, scope: DataScope): Promise<Blocker[]> {
 	const out: Blocker[] = [];
 	const runs = await tx.selectDistinct({ status: calcRuns.status }).from(calcRuns).where(eq(calcRuns.versionId, version.id));
 	if (runs.some((r) => r.status === 'running')) out.push({ message: 'Hesap sürüyor, bitmesini bekleyin.' });
@@ -26,7 +29,7 @@ export async function blockersOf(tx: Transaction | typeof db, version: VersionIn
 	const pending = await tx
 		.select({ kind: entries.kind, n: count() })
 		.from(entries)
-		.where(and(eq(entries.versionId, version.id), eq(entries.pending, true)))
+		.where(and(eq(entries.versionId, version.id), eq(entries.pending, true), entryFilter(scope)))
 		.groupBy(entries.kind);
 	const waiting = (recurring: boolean) => pending.filter((p) => (p.kind === 'recurring') === recurring).reduce((a, p) => a + p.n, 0);
 	const recurring = waiting(true);
@@ -62,11 +65,12 @@ export async function blockersOf(tx: Transaction | typeof db, version: VersionIn
 /** Birinci onay: hazırlayan onaylar, girdiler kilitlenir */
 export async function prepareVersion(version: VersionInfo): Promise<void> {
 	const userId = currentUserId();
-	requireFullScope(await getScope(userId));
+	const scope = await getScope(userId);
+	requireFullScope(scope);
 	await db.transaction(async (tx) => {
 		const [before] = await tx.select().from(versions).where(eq(versions.id, version.id)).for('no key update');
 		if (before?.status !== 'draft') throw new UserError('Yalnızca taslak versiyon onaya gönderilir.');
-		const [first] = await blockersOf(tx, { ...version, stale: before.stale });
+		const [first] = await blockersOf(tx, { ...version, stale: before.stale }, scope);
 		if (first) throw new UserError(first.message, first.params);
 		const [after] = await tx
 			.update(versions)

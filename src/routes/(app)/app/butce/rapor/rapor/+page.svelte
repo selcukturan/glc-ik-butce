@@ -52,6 +52,8 @@
 	const other = $derived(others.find((v) => v.id === chosenOther) ?? others.find((v) => v.status === 'published') ?? others[0]);
 	const label = (v: (typeof versions)[number]) => `${v.period} / ${v.scenario} / v${v.no} (${g(STATUS[v.status])})`;
 
+	const outdated = $derived((report === 'compare' ? [other, version] : [version]).filter((v) => v?.stale && v.status === 'draft').map((v) => `${v!.scenario} v${v!.no}`));
+
 	const years = $derived.by(() => {
 		if (!version) return [];
 		const from = Math.floor(version.firstMonth / 100);
@@ -278,7 +280,9 @@
 					{/if}
 					<div class="w-52 max-w-full"><input.Text type="search" size="sm" placeholder={g('Ara')} aria-label={g('Ara')} bind:value={search} /></div>
 					{#if loading}<Icon name="loader" size={16} class="animate-spin" />{/if}
-					{#if version?.stale && version.status === 'draft'}<span class="text-warning-text">{g('Hesap güncel değil')}</span>{/if}
+					{#if outdated.length}
+						<span class="text-warning-text">{report === 'compare' ? g('Hesap güncel değil: {names}', { names: outdated.join(', ') }) : g('Hesap güncel değil')}</span>
+					{/if}
 				</div>
 				{#if report === 'compare' && versionsQuery.current && !other}
 					<Page.Main.Empty icon="info" title={g('Karşılaştırılacak başka versiyon yok')} description={g('En az iki hesaplanmış versiyon gerekir.')} />

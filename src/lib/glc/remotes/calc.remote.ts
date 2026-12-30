@@ -32,7 +32,7 @@ export const getCalculation = query(async () => {
 		const version = await getVersion(ctx.version.id);
 		if (!version) return null;
 		const [blockers, people, visible, totals] = await Promise.all([
-			inScope ? blockersOf(db, version) : [],
+			inScope ? blockersOf(db, version, ctx.scope) : [],
 			db.$count(persons, eq(persons.versionId, version.id)),
 			db
 				.select({ id: persons.id, code: persons.code, name: persons.name })

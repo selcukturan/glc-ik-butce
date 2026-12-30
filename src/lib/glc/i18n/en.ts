@@ -61,6 +61,7 @@ export const EN: Record<string, string> = {
 	Seçili: 'Selected',
 	Seç: 'Select',
 	'Hesap güncel değil': 'Calculation is out of date',
+	'Hesap güncel değil: {names}': 'Calculation is out of date: {names}',
 	'Kişilerden arındırıldı': 'Personal data removed',
 	'Geri gönderildi: {reason}': 'Sent back: {reason}',
 	'Sil: {name}': 'Delete: {name}',

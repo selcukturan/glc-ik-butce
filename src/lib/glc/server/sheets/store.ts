@@ -18,7 +18,19 @@ import {
 	type UploadSheets
 } from '../../sheets/types.js';
 import { chunk, writeAudit, type Change, type Transaction } from '../audit.js';
-import { entryFilter, getContext, lockDraft, personFilter, requireVersion, staleDrafts, throwUserError, UserError, type Context, type VersionInfo } from '../context.js';
+import {
+	entryFilter,
+	getContext,
+	lockDraft,
+	personFilter,
+	requireDraft,
+	requireVersion,
+	staleDrafts,
+	throwUserError,
+	UserError,
+	type Context,
+	type VersionInfo
+} from '../context.js';
 import { throwDbError } from '../db-error.js';
 import { guard } from '../guard.js';
 import { db } from '../db/index.js';
@@ -479,11 +491,14 @@ async function runUpload(screen: ScreenStore, args: UploadArgs, commit: boolean)
 	const stores = uploadOrder(screen, args.sheets);
 	if (stores.length === 0) throw new UserError('Dosyada dolu satır yok.');
 	const ctx = await writeContext(stores, args.versionId);
+	// Kilitli versiyon önizlemede söylenir, kaydederken değil
+	if (stores.some((s) => s.versioned)) requireDraft(requireVersion(ctx).status);
 	const result: UploadPreview = { sheets: [], errors: [], notices: [] };
-	const batch = `${new Date().toISOString().slice(0, 19)}`;
+	// Zamanla sıralanır; aynı anda yapılan iki yükleme rastgele ekle ayrılır
+	const batch = `${new Date().toISOString()}-${crypto.randomUUID().slice(0, 8)}`;
 	const added = new Map<RefName, Set<string>>();
 	// Sayfalar aynı önbelleği kullanır: iki sayfa aynı geçici sicili üretmesin
-	const memo = new Map<string, unknown>();
+	const memo = new Map<string, unknown>([['uploadSheets', args.sheets]]);
 
 	const checkedAll: Checked[] = [];
 	for (const store of stores) {

@@ -268,7 +268,8 @@ export async function readWorkbook(file: Blob, sheets: SheetDef[], period: Perio
 				if (v !== null && String(v).trim() !== '') filled = true;
 			}
 			if (!filled) continue;
-			if (idAt !== undefined && sheet.rows[r][idAt] !== null) cells._id = String(sheet.rows[r][idAt]);
+			const id = idAt === undefined ? '' : String(sheet.rows[r][idAt] ?? '').trim();
+			if (id) cells._id = id;
 			rows.push({ line: r + 1, cells });
 		}
 		out[def.key] = rows;

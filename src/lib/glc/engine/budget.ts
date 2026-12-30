@@ -135,11 +135,12 @@ export function prepareBudget(input: BudgetInput) {
 	const personWeight = new Map(input.weights.filter((w) => w.personId !== null).map((w) => [w.personId!, w.value]));
 
 	for (const e of others) {
-		const people = new Set(peopleOf(e));
+		const people = peopleOf(e);
 		months.forEach((m, k) => {
 			const amount = amountIn(e, m);
 			if (amount === 0) return;
-			const list = active[k].filter((a) => people.has(a.index));
+			// Bütün liste değil, girişin kendi kişileri taranır: binlerce kişisel girişte süre kişi sayısının karesiyle artmasın
+			const list: Active[] = people.filter((i) => days[i][k] > 0).map((i) => ({ index: i, days: days[i][k] }));
 			if (list.length === 0) {
 				warnings.push({ code: 'no_match', entryId: e.id, month: m, value: amount });
 				return;

@@ -20,7 +20,7 @@ export interface Period {
 }
 
 /** Ekranın XLSX dosyasını sayfada üretir ve yükleme alanına verir; dosya gerçek okuyucudan ve denetimden geçer */
-export async function pickFile(page: Page, screen: string, period: Period | null, sheets: Record<string, Row[]>) {
+export async function setFile(page: Page, screen: string, period: Period | null, sheets: Record<string, Row[]>) {
 	await page.evaluate(
 		async ([screen, period, sheets]) => {
 			const load = (path: string) => import(/* @vite-ignore */ path);
@@ -35,7 +35,11 @@ export async function pickFile(page: Page, screen: string, period: Period | null
 		},
 		[screen, period, Object.fromEntries(Object.entries(sheets).map(([k, r]) => [k, r.map((x) => ({ id: null, ...x }))]))] as const
 	);
-	await expect(page.getByTestId('upload-summary')).toBeVisible();
+}
+
+export async function pickFile(...args: Parameters<typeof setFile>) {
+	await setFile(...args);
+	await expect(args[0].getByTestId('upload-summary')).toBeVisible();
 }
 
 /** Bordro icmali dosyası: kişi başına başlık → değer; sütunlar ilk kişininkilerdir */
@@ -90,10 +94,22 @@ const TABLES = [
 /** Yalnızca verilen kullanıcıların eklediklerini siler: kimin eklediği değişiklik kaydındadır */
 export async function removeCreatedBy(users: string[]) {
 	await db.query('delete from user_scopes where user_id = any($1)', [users]);
-	for (const table of TABLES)
-		await db.query(`delete from ${table} where id::text in (select record_id from audit_log where table_name = $1 and action = 'create' and user_id = any($2))`, [
-			table,
-			users
-		]);
+	const removeAll = async () => {
+		for (const table of TABLES)
+			await db.query(`delete from ${table} where id::text in (select record_id from audit_log where table_name = $1 and action = 'create' and user_id = any($2))`, [
+				table,
+				users
+			]);
+	};
+	// Yarıda kesilen testin son isteği sunucuda sürüyor olabilir: silinen kayda o sırada başvuran satır yazılırsa baştan silinir
+	for (let attempt = 1; ; attempt++) {
+		try {
+			await removeAll();
+			break;
+		} catch (err) {
+			if ((err as { code?: string }).code !== '23503' || attempt === 5) throw err;
+			await new Promise((resolve) => setTimeout(resolve, 1_000));
+		}
+	}
 	await db.query('delete from audit_log where user_id = any($1)', [users]);
 }
