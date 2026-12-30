@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { sampleDefinitions, sampleInputs, SAMPLE_PERIOD } from '../../src/lib/glc/starter/sample';
-import { db, pickFile, pickPayroll, removeCreatedBy, roleByLabel, rows, setFile, uploadSheets, urlOf } from './helpers/glc';
+import { db, pickFile, pickPayroll, removeCreatedBy, roleByLabel, rows, setFile, setPayroll, uploadSheets, urlOf } from './helpers/glc';
 import { api, createUser, list, loginAs, remove, roleOf, superuserLogin } from './helpers/pb-admin';
 
 // Bütçenin baştan sona akışı, uydurma örnek veriyle: tanım, veri kapsamı, dönem, yükleme, hesap, onay, yayın ve rapor.
@@ -496,6 +496,10 @@ test('onaylayan geri gönderir, sonra yayına alır; yayındaki versiyon değiş
 	await setFile(preparer, 'butce.parametre.yasal', PERIOD, { estimates: [{ year: 2028, rate: 0.3 }] });
 	await expect(dialog(preparer).getByRole('alert')).toContainText('Versiyon kilitli');
 	await expect(preparer.getByTestId('upload-summary')).toHaveCount(0);
+	await preparer.goto(urlOf('butce.veri.icmal'));
+	await expect(preparer.getByTestId('version-bar')).toBeVisible();
+	await setPayroll(preparer, { 'Sicil no': '00002' });
+	await expect(dialog(preparer).getByRole('alert')).toContainText('Versiyon kilitli');
 });
 
 test('rapor kullanıcısı yalnızca kendi şirketini görür, kişi bazlı raporu görmez', async ({ browser }) => {
@@ -584,6 +588,10 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 		const allow = await denyPreparer(screen, action);
 		await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
 		await expect(dialog(page).getByRole('alert'), screen).toBeVisible();
+		// Önizleme de reddedilir: listede olup dosyada olmayanların adını gösterir
+		await setPayroll(page, payroll);
+		await expect(page.getByTestId('payroll-summary')).toHaveCount(0);
+		await expect(dialog(page).getByRole('alert'), screen).toBeVisible();
 		expect(await rows('select 1 from persons where version_id = $1 and payroll is not null', [second.id])).toEqual([]);
 		await page.reload();
 		await expect(page.getByTestId('version-bar')).toBeVisible();
@@ -616,6 +624,44 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
 	await expect(page.getByRole('grid')).toContainText('80.123,45');
 	await checkRangeSum(page, names(page, '5').or(names(page, '6')));
+
+	// Yanlışlıkla ödemesiz yüklenen kişi, düzeltilmiş icmalle bütçeye döner; icmal silinince de kaydı kalmaz
+	const absences = () =>
+		rows(`select a.source, a.return_date from absences a join persons p on p.id = a.person_id where a.version_id = $1 and p.code = '00002'`, [second.id]);
+	const unpaid = { ...payroll, 'Ödenen SGK günü': 0, 'Temel ücret, ödenen': 0 };
+	const stillAway = dialog(page).getByText('Ödemesi olup elle girilen kayıtla bütçe dışında kalanlar; kayıt değişmez (1)');
+	const saveFile = async (file: typeof payroll) => {
+		await pickPayroll(page, file);
+		await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+		await expect(dialog(page)).toHaveCount(0);
+	};
+	const removeAll = async () => {
+		await page.getByRole('button', { name: 'İcmali sil' }).click();
+		await dialog(page).getByRole('button', { name: 'Sil', exact: true }).click();
+		await expect(page.getByText('bordrosu henüz yüklenmedi')).toBeVisible();
+	};
+	await saveFile(unpaid);
+	expect(await absences()).toEqual([{ source: 'payroll', return_date: null }]);
+	await pickPayroll(page, payroll);
+	await expect(stillAway).toHaveCount(0);
+	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+	await expect(dialog(page)).toHaveCount(0);
+	expect(await absences()).toEqual([]);
+	expect(await pending()).toEqual([{ amount: 6_000_000 }]);
+	await saveFile(unpaid);
+	await removeAll();
+	expect(await absences()).toEqual([]);
+	// Elle değiştirilen kayıt artık kullanıcınındır: icmal silmez, önizleme söyler
+	await saveFile(unpaid);
+	await uploadSheets(page, 'butce.veri.disi', PERIOD, { absences: [{ personId: '00002', reason: 'Ücreti 0', startDate: '2027-08-01' }] });
+	expect(await absences()).toEqual([{ source: 'manual', return_date: null }]);
+	await page.goto(urlOf('butce.veri.icmal'));
+	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toBeVisible();
+	await pickPayroll(page, payroll);
+	await expect(stillAway).toBeVisible();
+	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+	await expect(dialog(page)).toHaveCount(0);
+	expect(await absences()).toEqual([{ source: 'manual', return_date: null }]);
 
 	// İki şirkette aynı sicil ve ad: listede olmayanlar sayfayı bozmadan gösterilir
 	const stranger = {

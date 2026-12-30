@@ -9,6 +9,11 @@ import { PAYROLL_WRITES } from '../sheets/payroll.js';
 
 const RESOURCE = 'butce.veri.icmal';
 
+/** Önizleme de personel listesinden ad gösterir: kaydetmeyle aynı izinleri ister */
+async function requireWrites(): Promise<void> {
+	for (const [screen, action] of PAYROLL_WRITES) await requirePermission(screen, action); // 🔒
+}
+
 export const getPayroll = query(async () => {
 	await requirePermission(RESOURCE, 'list'); // 🔒
 	return guard(loadPayroll);
@@ -16,12 +21,13 @@ export const getPayroll = query(async () => {
 
 export const previewPayroll = command(payrollUpload, async (args) => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
+	await requireWrites();
 	return guard(() => preview(args));
 });
 
 export const applyPayroll = command(payrollUpload, async (args) => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
-	for (const [screen, action] of PAYROLL_WRITES) await requirePermission(screen, action);
+	await requireWrites();
 	const result = await guard(() => apply(args));
 	if (!result.errors.length) await getPayroll().refresh();
 	return result;

@@ -97,7 +97,7 @@
 	const remove = async () => {
 		if (
 			await confirm({
-				message: g('İcmal tutarları ve ondan gelen ödemeler silinsin mi? Kişiler kalır; onayladığınız icmal ödemeleri de silinir.'),
+				message: g('İcmal tutarları, ondan gelen ödemeler ve bütçe dışı kayıtları silinsin mi? Kişiler kalır; onayladığınız icmal ödemeleri de silinir.'),
 				yes: t('delete'),
 				no: t('close'),
 				danger: true

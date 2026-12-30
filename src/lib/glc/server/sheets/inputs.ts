@@ -270,6 +270,8 @@ export const ABSENCE_STORE = screenStore(ABSENCE_SCREEN, {
 		table: absences,
 		versioned: true,
 		scoped: 'person',
+		// Elle değiştirilen kaydı sonraki icmal silmesin
+		touched: { source: 'manual' },
 		prepare(values): RowError[] {
 			if (!values.returnDate) return [];
 			if (values.reason === 'left') return [{ column: 'returnDate', message: 'İşten ayrılmış kişi için dönüş yazılmaz; dönen kişi yeni kişi olarak eklenir.' }];

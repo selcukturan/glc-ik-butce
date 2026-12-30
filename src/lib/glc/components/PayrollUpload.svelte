@@ -155,6 +155,7 @@
 					{@render people(g('Personel listesinde olup dosyada olmayanlar'), result.onlyInList)}
 					{@render people(g('Daha önce ayrılmış, bütçeye girmeyecek'), result.left)}
 					{@render people(g('O ay ödemesi olmayan, bütçe dışına alınacak'), result.away)}
+					{@render people(g('Ödemesi olup elle girilen kayıtla bütçe dışında kalanlar; kayıt değişmez'), result.stillAway)}
 					{#if result.blanks.length}
 						<details class="mt-2">
 							<summary class="cursor-pointer">{g('Boş bırakılan bilgi sütunları')} ({result.blanks.length})</summary>

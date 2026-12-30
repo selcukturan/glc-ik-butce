@@ -7,7 +7,7 @@ import type { EngineEntry } from '../engine/types.js';
 import { COMPARED, IGNORE, paidAmount, payrollColumns, payrollScreen, type PayrollPreview, type PayrollType } from '../sheets/payroll.js';
 import { fold, type Column, type Option, type RefName, type Row, type ScreenDef } from '../sheets/types.js';
 import { chunk, writeAudit, type Change, type Transaction } from './audit.js';
-import { entryFilter, getContext, lockDraft, personFilter, requireVersion, UserError, type Context, type VersionInfo } from './context.js';
+import { entryFilter, getContext, lockDraft, personFilter, requireDraft, requireVersion, UserError, type Context, type VersionInfo } from './context.js';
 import { db } from './db/index.js';
 import { absences, entries, paymentTypes, payrollColumns as savedColumns, persons } from './db/schema.js';
 import { loadEngine } from './engine-input.js';
@@ -85,7 +85,11 @@ async function plan(ctx: Context, version: VersionInfo, args: PayrollUpload): Pr
 			.select()
 			.from(persons)
 			.where(and(eq(persons.versionId, version.id), personFilter(ctx.scope))),
-		db.select({ personId: absences.personId }).from(absences).where(eq(absences.versionId, version.id)),
+		// Önceki icmalden gelenler yeniden yazılır; burada yalnızca elle girilenler
+		db
+			.select({ personId: absences.personId, startDate: absences.startDate, returnDate: absences.returnDate })
+			.from(absences)
+			.where(and(eq(absences.versionId, version.id), eq(absences.source, 'manual'))),
 		db.$count(entries, and(eq(entries.versionId, version.id), eq(entries.source, 'payroll'), entryFilter(ctx.scope)))
 	]);
 	if (!types.some((t) => t.kind === 'wage')) throw new UserError('Önce "Temel ücret" ödeme türünü tanımlayın.');
@@ -102,6 +106,7 @@ async function plan(ctx: Context, version: VersionInfo, args: PayrollUpload): Pr
 		onlyInList: [],
 		left: [],
 		away: [],
+		stillAway: [],
 		blanks: [],
 		errors: []
 	};
@@ -125,6 +130,8 @@ async function plan(ctx: Context, version: VersionInfo, args: PayrollUpload): Pr
 	const mapped = columns.filter((c) => at.has(c.key) && c.key !== 'remark');
 	const personById = new Map(existing.map((p) => [p.id, p]));
 	const away = new Set(absent.map((a) => a.personId));
+	const start = firstDay(version.firstMonth);
+	const awayAtStart = new Set(absent.filter((a) => a.startDate < start && (a.returnDate === null || a.returnDate > start)).map((a) => a.personId));
 	const memo = new Map<string, unknown>();
 	const seen = new Map<string, number>();
 	const blanks = new Map<string, number>();
@@ -190,6 +197,7 @@ async function plan(ctx: Context, version: VersionInfo, args: PayrollUpload): Pr
 		} else after.entries = entriesOf(payroll, values.net === true, types, version.firstMonth);
 		// Elle girilmiş bütçe dışı kaydı değiştirilmez
 		if (current && away.has(current.id)) after.absence = null;
+		if (current && after.entries.length && awayAtStart.has(current.id)) preview.stillAway.push(who);
 		preview.entries += after.entries.length;
 		preview.estimated += after.entries.filter((e) => e.estimated).length;
 		Object.assign(person, { jobTypeId: merged.jobTypeId, partRatio: merged.partRatio });
@@ -238,6 +246,8 @@ async function writeContext(wanted: number): Promise<{ ctx: Context; version: Ve
 
 export async function previewPayroll(args: PayrollUpload): Promise<PayrollPreview> {
 	const { ctx, version } = await writeContext(args.versionId);
+	// Kilitli versiyon önizlemede söylenir, kaydederken değil
+	requireDraft(version.status);
 	return (await plan(ctx, version, args)).preview;
 }
 
@@ -275,7 +285,7 @@ export async function applyPayroll(args: PayrollUpload): Promise<PayrollPreview>
 		const saved: Change[] = [];
 		for (const part of chunk(rows, 1_000)) for (const after of await tx.insert(entries).values(part).returning()) saved.push({ after });
 		await writeAudit(tx, entries, saved, ctx.userId);
-		const gone = done.flatMap((d) => (d.after.absence ? [{ versionId, personId: d.id, ...d.after.absence }] : []));
+		const gone = done.flatMap((d) => (d.after.absence ? [{ versionId, personId: d.id, source: 'payroll' as const, ...d.after.absence }] : []));
 		const away: Change[] = [];
 		for (const part of chunk(gone, 1_000)) for (const after of await tx.insert(absences).values(part).returning()) away.push({ after });
 		await writeAudit(tx, absences, away, ctx.userId);
@@ -293,7 +303,7 @@ export async function applyPayroll(args: PayrollUpload): Promise<PayrollPreview>
 }
 
 /**
- * Önceki icmalin tutarları ve ondan gelen ödemeler; kişiler kalır.
+ * Önceki icmalin tutarları, ondan gelen ödemeler ve bütçe dışı kayıtları; kişiler ve elle girilenler kalır.
  * @param rewritten yeni icmalin yeniden yazacağı kişiler: değişiklikleri o yazımda kaydedilir
  */
 async function clearPayroll(tx: Transaction, ctx: Context, versionId: number, rewritten = new Set<number>()): Promise<void> {
@@ -305,6 +315,22 @@ async function clearPayroll(tx: Transaction, ctx: Context, versionId: number, re
 		tx,
 		entries,
 		old.map((before) => ({ before })),
+		ctx.userId
+	);
+	const back = await tx
+		.delete(absences)
+		.where(
+			and(
+				eq(absences.versionId, versionId),
+				eq(absences.source, 'payroll'),
+				inArray(absences.personId, tx.select({ id: persons.id }).from(persons).where(personFilter(ctx.scope)))
+			)
+		)
+		.returning();
+	await writeAudit(
+		tx,
+		absences,
+		back.map((before) => ({ before })),
 		ctx.userId
 	);
 	const filled = and(eq(persons.versionId, versionId), isNotNull(persons.payroll), personFilter(ctx.scope));

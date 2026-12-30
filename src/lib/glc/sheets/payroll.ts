@@ -132,6 +132,8 @@ export interface PayrollPreview {
 	onlyInList: string[];
 	left: string[];
 	away: string[];
+	/** Dosyada ödemesi olup elle girilmiş kaydıyla bütçe dışında kalanlar */
+	stillAway: string[];
 	/** Boş bırakılan zorunlu bilgi sütunları: başlık → kişi sayısı */
 	blanks: { header: string; count: number }[];
 	errors: (RowError & { line: number })[];

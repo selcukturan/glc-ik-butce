@@ -43,7 +43,7 @@ export async function pickFile(...args: Parameters<typeof setFile>) {
 }
 
 /** Bordro icmali dosyası: kişi başına başlık → değer; sütunlar ilk kişininkilerdir */
-export async function pickPayroll(page: Page, ...people: Record<string, string | number>[]) {
+export async function setPayroll(page: Page, ...people: Record<string, string | number>[]) {
 	await page.evaluate(async (people) => {
 		const load = (path: string) => import(/* @vite-ignore */ path);
 		const { writeWorkbook } = await load('/src/lib/glc/sheets/workbook.ts');
@@ -56,7 +56,11 @@ export async function pickPayroll(page: Page, ...people: Record<string, string |
 		input.files = data.files;
 		input.dispatchEvent(new Event('change', { bubbles: true }));
 	}, people);
-	await expect(page.getByTestId('payroll-summary')).toBeVisible();
+}
+
+export async function pickPayroll(...args: Parameters<typeof setPayroll>) {
+	await setPayroll(...args);
+	await expect(args[0].getByTestId('payroll-summary')).toBeVisible();
 }
 
 export async function uploadSheets(page: Page, screen: string, period: Period | null, sheets: Record<string, Row[]>) {

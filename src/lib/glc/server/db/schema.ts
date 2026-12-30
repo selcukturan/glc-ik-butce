@@ -293,7 +293,11 @@ export const absences = pgTable(
 		startDate: date('start_date').notNull(),
 		returnDate: date('return_date'),
 		net: boolean(),
-		wage: money('wage')
+		wage: money('wage'),
+		/** İcmalden gelen kayıt icmalle birlikte silinir ve yeniden yazılır; elle girilen ya da değiştirilen kalır */
+		source: text({ enum: ['manual', 'payroll'] })
+			.notNull()
+			.default('manual')
 	},
 	(t) => [unique('absences_unique').on(t.personId, t.startDate)]
 );

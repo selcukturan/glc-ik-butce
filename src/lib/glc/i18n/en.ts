@@ -84,8 +84,8 @@ export const EN: Record<string, string> = {
 	'Ödenen SGK günü': 'SGK days paid',
 	'Brüt toplam': 'Gross total',
 	'Fark: {name}': 'Difference: {name}',
-	'İcmal tutarları ve ondan gelen ödemeler silinsin mi? Kişiler kalır; onayladığınız icmal ödemeleri de silinir.':
-		'Delete the payroll summary amounts and the payments that came from it? People remain; summary payments you approved are deleted too.',
+	'İcmal tutarları, ondan gelen ödemeler ve bütçe dışı kayıtları silinsin mi? Kişiler kalır; onayladığınız icmal ödemeleri de silinir.':
+		'Delete the payroll amounts and the payments and outside-the-budget records that came from them? People remain; payroll payments you approved are deleted too.',
 	'Yalnızca fark olanlar': 'Only differences',
 	'İcmali sil': 'Delete summary',
 	'Karşılaştırmayı indir': 'Download comparison',
@@ -670,6 +670,7 @@ export const EN: Record<string, string> = {
 	'Dosyada olup personel listesinde olmayanlar, kaydedilmez': 'In the file but not on the personnel list, not saved',
 	'Personel listesinde olup dosyada olmayanlar': 'On the personnel list but not in the file',
 	'Daha önce ayrılmış, bütçeye girmeyecek': 'Left earlier, will not be in the budget',
+	'Ödemesi olup elle girilen kayıtla bütçe dışında kalanlar; kayıt değişmez': 'Paid, but kept outside the budget by a manually entered record; the record is not changed',
 	'O ay ödemesi olmayan, bütçe dışına alınacak': 'Without payment that month, will be placed outside the budget',
 	'Boş bırakılan bilgi sütunları': 'Information columns left blank',
 	'{count} kişi': '{count} people',

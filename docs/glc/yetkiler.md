@@ -37,14 +37,14 @@ Kurulumla gelen yetkilerdir; **Ayarlar → Yetkiler** ekranından değiştirileb
 
 Bütün işlemler için önce ekranın **erişim** izni gerekir.
 
-| İşlem        | Giriş ekranları ve tanımlar             | Başka anlam taşıdığı yer                                           |
-| ------------ | --------------------------------------- | ------------------------------------------------------------------ |
-| Listeleme    | Satırları ve ayrıntılarını görmek       | Bütçe dönemi: çalışılacak versiyonu seçmek                         |
-| Görüntüleme  | Ayrıca denetlenmez, listeleme yeter     | Raporlar: kişi adları ve ücretleriyle **kişi bazlı rapor**         |
-| Ekleme       | Yeni satır, yükleme önizlemesi          | Hesaplama: hesabı başlatmak, fazla mesai sınırını uygulamak        |
-| Güncelleme   | Satırı değiştirmek, bekleyeni onaylamak | Hesaplama: **onaya göndermek**. Onay: yayına almak, geri göndermek |
-| Silme        | Satır silmek, son yüklemeyi geri almak  | Bordro icmali: icmali ve ondan gelen ödemeleri silmek              |
-| Dışa aktarma | Ekrandaki satırları indirmek            | Raporlar: rapor ve aktarım dosyası                                 |
+| İşlem        | Giriş ekranları ve tanımlar             | Başka anlam taşıdığı yer                                                    |
+| ------------ | --------------------------------------- | --------------------------------------------------------------------------- |
+| Listeleme    | Satırları ve ayrıntılarını görmek       | Bütçe dönemi: çalışılacak versiyonu seçmek                                  |
+| Görüntüleme  | Ayrıca denetlenmez, listeleme yeter     | Raporlar: kişi adları ve ücretleriyle **kişi bazlı rapor**                  |
+| Ekleme       | Yeni satır, yükleme önizlemesi          | Hesaplama: hesabı başlatmak, fazla mesai sınırını uygulamak                 |
+| Güncelleme   | Satırı değiştirmek, bekleyeni onaylamak | Hesaplama: **onaya göndermek**. Onay: yayına almak, geri göndermek          |
+| Silme        | Satır silmek, son yüklemeyi geri almak  | Bordro icmali: icmali, ondan gelen ödemeleri ve bütçe dışı kayıtları silmek |
+| Dışa aktarma | Ekrandaki satırları indirmek            | Raporlar: rapor ve aktarım dosyası                                          |
 
 ## Birden çok izin isteyen işlemler
 
@@ -82,7 +82,9 @@ Kapsam üç biçimde verilir: **Bütün veriler**, seçilen şirketler ya da se�
 
 - Yetkiler PocketBase'de, veri kapsamı PostgreSQL'dedir (`user_scopes`).
 - Her remote fonksiyon `requirePermission(kaynak, işlem)` ile başlar; `permission.test.ts` unutulanı yakalar. Ekranda düğmeyi gizlemek koruma değildir.
-- **Başka ekranın verisine yazan işlem, o ekranın iznini de ister.** Örnek: `sheets/payroll.ts` içindeki `PAYROLL_WRITES`; sunucu ve ekran aynı listeyi kullanır.
+- **Başka ekranın verisine yazan işlem, o ekranın iznini de ister.** Örnek: `sheets/payroll.ts` içindeki `PAYROLL_WRITES`; sunucu ve ekran aynı listeyi kullanır. Bilinçli iki istisna:
+  - **İşe alım satırı**, yeni kişinin temel ücretini de yazar; Personel ve kadro izni yeter, çünkü ücret o satırın kendi kolonudur.
+  - **İcmali silmek**, ondan gelen ödemeleri (onaylananlar dahil) ve bütçe dışı kayıtları da siler; Bordro icmali ekranındaki silme izni yeter, çünkü yalnızca icmalin yazdıkları silinir.
 - Kişi, ödeme ve rapor sorguları `personFilter`, `entryFilter` ve `centerFilter` ile süzülür.
 - Hazır rollerin izinleri `.slc-production/pocketbase/pb_migrations/` altındaki `glc_butce` dosyalarındadır. Yeni ekran yeni bir geçiş dosyasıyla eklenir ve bu belgeye yazılır.
 - İzinlerin nasıl hesaplandığı: [Yetki sistemi](../tr/d02_layout.md#yetki-sistemi).

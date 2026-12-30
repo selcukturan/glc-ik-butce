@@ -167,8 +167,8 @@ export async function copyInputs(tx: Transaction, from: number, to: number): Pro
 		select o.id as old_id, n.id as new_id from persons o join persons n on n.version_id = ${to} and n.company_id = o.company_id and n.code = o.code where o.version_id = ${from}`);
 	const remap = (column: string) => sql.raw(`coalesce((select array_agg(m.new_id order by m.new_id) from person_map m where m.old_id = any(${column})), '{}')`);
 
-	await tx.execute(sql`insert into absences (version_id, person_id, reason, start_date, return_date, net, wage)
-		select ${to}, m.new_id, a.reason, a.start_date, a.return_date, a.net, a.wage from absences a join person_map m on m.old_id = a.person_id`);
+	await tx.execute(sql`insert into absences (version_id, person_id, reason, start_date, return_date, net, wage, source)
+		select ${to}, m.new_id, a.reason, a.start_date, a.return_date, a.net, a.wage, a.source from absences a join person_map m on m.old_id = a.person_id`);
 	await tx.execute(sql`insert into absence_payments (version_id, person_id, payment_type_id, net, amount)
 		select ${to}, m.new_id, a.payment_type_id, a.net, a.amount from absence_payments a join person_map m on m.old_id = a.person_id`);
 	await tx.execute(sql`insert into person_incentives (version_id, person_id, kind, until, rd_time, education)

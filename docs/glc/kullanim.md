@@ -51,6 +51,8 @@ Sayılar Excel'de sayı hücresi olmalıdır. Metin olarak yazılmışsa `1.234,
 
 Şirketin kendi XLSX dosyası da yüklenebilir. İcmal kişileri, bütçe dışı kişileri ve ödemeleri de yazdığı için o ekranların yetkisi de gerekir: [yetkiler.md](yetkiler.md#birden-çok-izin-isteyen-işlemler). Tanınmayan sütunlar bir kez eşlenir ve hatırlanır. Uygulama o ayı yeniden hesaplayıp farkları kişi bazında gösterir. Net ücretlide "Temel ücretin brütü" boşsa net tutar brüte çevrilerek karşılaştırılır. Yinelenen ödemeler "kontrol bekliyor" olarak taşınır; onaylanmadan versiyon onaya gönderilemez.
 
+O ay ödemesi olmayan kişi bütçe dışına alınır. Düzeltilmiş icmal yeniden yüklenince ya da icmal silinince bu kayıt da kalkar. Elle girilen ya da değiştirilen bütçe dışı kaydına icmal dokunmaz; ödemesi olduğu hâlde bu yüzden bütçe dışında kalanlar önizlemede listelenir.
+
 ## Ödeme girişi
 
 - **Kapsam:** şirket, organizasyon, maliyet merkezi, sınıf, görev, görev tipi ya da tek sicil. Birden çoğu doluysa hepsine uyan kişiler alınır.
