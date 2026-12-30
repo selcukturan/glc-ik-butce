@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { sampleDefinitions, sampleInputs, SAMPLE_PERIOD } from '../../src/lib/glc/starter/sample';
 import { db, pickFile, pickPayroll, removeCreatedBy, roleByLabel, rows, setFile, uploadSheets, urlOf } from './helpers/glc';
 import { api, createUser, list, loginAs, remove, roleOf, superuserLogin } from './helpers/pb-admin';
@@ -26,6 +26,18 @@ const versionsOf = () =>
 		`select v.id, v.no, v.status from versions v join scenarios s on s.id = v.scenario_id join budget_periods p on p.id = s.period_id where p.name = $1 order by v.no`,
 		[PERIOD_NAME]
 	);
+
+/** Seçilen iki hücrenin arası: tablonun alt çubuğundaki toplam, hücrelerde yazan tutarların toplamıdır */
+const checkRangeSum = async (page: Page, cells: Locator) => {
+	const size = await cells.count();
+	expect(size).toBeGreaterThan(1);
+	await cells.first().click();
+	await cells.last().click({ modifiers: ['Shift'] });
+	const cents = (await cells.allInnerTexts()).reduce((a, x) => a + (Number(x.replace(/\D/g, '')) || 0) * (x.trim().startsWith('-') ? -1 : 1), 0);
+	expect(cents).not.toBe(0);
+	const sum = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(cents / 100);
+	await expect(page.locator('.slc-table-range-info')).toContainText(`${size} hücre · Toplam: ${sum} ·`);
+};
 
 const APPROVAL_SCOPE = 'Onay için veri kapsamınız "Bütün veriler" olmalı.';
 const companyLike = async (name: string) => (await rows<{ id: string; name: string }>('select id, name from companies where name like $1', [`${name}%${TAG}`]))[0];
@@ -516,6 +528,8 @@ test('rapor kullanıcısı yalnızca kendi şirketini görür, kişi bazlı rapo
 	);
 	await expect(report).toContainText(new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(total)));
 
+	await checkRangeSum(reader, names(reader, '2'));
+
 	const download = reader.waitForEvent('download');
 	await reader.getByRole('button', { name: 'Aktarım dosyası' }).click();
 	expect((await download).suggestedFilename()).toBe('aktarim-2028.xlsx');
@@ -590,6 +604,11 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 	await pickPayroll(page, { ...payroll, 'Ücret brüt mü net mi': 'Net', 'Net ödeme': 60_000 });
 	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
 	await expect(page.getByRole('grid')).toContainText('Tutuyor');
+	// Seçim toplamı da TL'dir: brüt toplam ve SGK matrahının farkı
+	await pickPayroll(page, { ...payroll, 'Brüt toplam': 80_123.45, 'SGK matrahı': 50_000 });
+	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+	await expect(page.getByRole('grid')).toContainText('80.123,45');
+	await checkRangeSum(page, names(page, '5').or(names(page, '6')));
 
 	// İki şirkette aynı sicil ve ad: listede olmayanlar sayfayı bozmadan gösterilir
 	const stranger = {

@@ -15,7 +15,7 @@
 	import { Work } from '#lib/glc/actions.svelte.js';
 	import PersonDetail from '#lib/glc/components/PersonDetail.svelte';
 	import { STATUS } from '#lib/glc/components/VersionBar.svelte';
-	import { errorText, kurus, plain } from '#lib/glc/format.js';
+	import { errorText, kurus, lira, money, plain } from '#lib/glc/format.js';
 	import { g } from '#lib/glc/i18n/index.js';
 	import { personSheet, summarySheet, transferSheets } from '#lib/glc/reports/export.js';
 	import { addTo, buildTree, compareRows, DIMENSIONS, GROUPINGS, sum, type AmountRow } from '#lib/glc/reports/tree.js';
@@ -85,7 +85,7 @@
 	);
 	const withTotal = $derived(report !== 'compare');
 
-	// Tablo satırı: tutarlar m0, m1… alanlarında kuruştur
+	// Tablo satırı: tutarlar m0, m1… alanlarında TL'dir
 	type TableRow = {
 		id: string;
 		depth: number;
@@ -97,7 +97,7 @@
 		code: string;
 		total: number;
 	} & Record<string, unknown>;
-	const spread = (amounts: number[]) => Object.fromEntries(amounts.map((a, i) => [`m${i}`, a]));
+	const spread = (amounts: number[]) => Object.fromEntries(amounts.map((a, i) => [`m${i}`, lira(a)]));
 	const tableRows = $derived.by((): TableRow[] => {
 		if (report === 'persons')
 			return personRows.map((r) => ({
@@ -110,12 +110,13 @@
 				company: r.company,
 				center: r.center,
 				code: r.code,
-				total: sum(r.amounts)
+				total: lira(sum(r.amounts))
 			}));
 		// Aramada bulunanlar görünsün diye gruplar açık gelir
 		return buildTree(amountRows, GROUPINGS[grouping], (id, depth) => toggled.get(id) ?? (q !== '' || depth < 1), g('(kod tanımlı değil)')).map((r) => ({
 			...spread(r.amounts),
 			...r,
+			total: lira(r.total),
 			company: '',
 			center: '',
 			code: ''
@@ -146,10 +147,10 @@
 		];
 	});
 	const footers = $derived.by((): dt.Footer<TableRow>[] => {
-		const money: dt.Footer<TableRow> = { label: g('Toplam'), ...Object.fromEntries(totals.map((x, i) => [`m${i}`, kurus(x)])), total: kurus(sum(totals)) };
+		const amounts: dt.Footer<TableRow> = { label: g('Toplam'), ...Object.fromEntries(totals.map((x, i) => [`m${i}`, kurus(x)])), total: kurus(sum(totals)) };
 		// Kişi sayısı bütün kapsamındır; arama yapılınca gösterilmez
-		if (!people.length || q) return [money];
-		return [money, { label: g('Kişi sayısı'), ...Object.fromEntries(people.map((x, i) => [`m${i}`, plain(Math.round(x * 10) / 10)])) }];
+		if (!people.length || q) return [amounts];
+		return [amounts, { label: g('Kişi sayısı'), ...Object.fromEntries(people.map((x, i) => [`m${i}`, plain(Math.round(x * 10) / 10)])) }];
 	});
 
 	const download = () =>
@@ -325,7 +326,7 @@
 													</dt.DataCell>
 												{:else if dc.col.data.type === 'number'}
 													<dt.DataCell {dr} {dc} class={dr.row.hasChildren && dr.row.depth === 0 ? 'font-semibold' : undefined}>
-														<span data-slc-value>{typeof dc.value === 'number' ? kurus(dc.value) : ''}</span>
+														<span data-slc-value>{typeof dc.value === 'number' ? money(dc.value) : ''}</span>
 													</dt.DataCell>
 												{:else}
 													<dt.DataCell {dr} {dc} />

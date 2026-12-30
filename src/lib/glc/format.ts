@@ -6,8 +6,10 @@ import type { Cell, Column } from './sheets/types.js';
 
 /** TL tutar: 1.234,50 */
 export const money = (n: number) => numberFormat(getSelectedLang(), fixedDigitsOptions(2)).format(n);
+/** Kuruş → TL. Tabloya tutar TL verilir: seçilen hücrelerin toplamını tablo kendisi hesaplar. */
+export const lira = (n: number) => n / 100;
 /** Kuruş tutar */
-export const kurus = (n: number) => money(n / 100);
+export const kurus = (n: number) => money(lira(n));
 const PLAIN: Intl.NumberFormatOptions = { maximumFractionDigits: 6 };
 export const plain = (n: number) => numberFormat(getSelectedLang(), PLAIN).format(n);
 export const percent = (rate: number) => (getSelectedLang() === 'tr' ? `%${plain(toPercent(rate))}` : `${plain(toPercent(rate))}%`);

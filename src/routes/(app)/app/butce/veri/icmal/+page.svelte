@@ -13,7 +13,7 @@
 	import { Work } from '#lib/glc/actions.svelte.js';
 	import PayrollUpload from '#lib/glc/components/PayrollUpload.svelte';
 	import VersionBar from '#lib/glc/components/VersionBar.svelte';
-	import { errorText, kurus } from '#lib/glc/format.js';
+	import { errorText, kurus, lira, money } from '#lib/glc/format.js';
 	import { g } from '#lib/glc/i18n/index.js';
 	import { getPayroll, logPayroll, removePayroll } from '#lib/glc/remotes/payroll.remote.js';
 	import { COMPARED } from '#lib/glc/sheets/payroll.js';
@@ -37,6 +37,7 @@
 	type Item = NonNullable<typeof data>['rows'][number];
 	/** İcmalde boş bırakılan ya da hesaplanamayan sütunun farkı yoktur */
 	const diffOf = (r: Item, key: string) => (r.check?.[key] === undefined || r.payroll[key] === undefined ? null : r.check[key] - r.payroll[key]);
+	const inLira = (n: number | null | undefined) => (n == null ? null : lira(n));
 	const differs = (r: Item) => COMPARED.some((c) => diffOf(r, c.key));
 
 	type TableRow = { id: string; code: string; name: string; status: string } & Record<string, unknown>;
@@ -50,8 +51,8 @@
 				name: r.name,
 				status: g(!r.check ? 'Hesaba girmez' : differs(r) ? 'Fark var' : 'Tutuyor'),
 				paidDays: r.payroll.paidDays ?? 0,
-				gross: r.payroll.gross ?? null,
-				...Object.fromEntries(LISTED.map((k) => [k, diffOf(r, k)]))
+				gross: inLira(r.payroll.gross),
+				...Object.fromEntries(LISTED.map((k) => [k, inLira(diffOf(r, k))]))
 			}));
 	});
 	const list = dt.createLocalList(() => rows, { sort: 'code' });
@@ -167,7 +168,7 @@
 										{const field = $derived(String(dc.col.data.field))}
 										{#if field === 'gross' || LISTED.includes(field)}
 											<dt.DataCell {dr} {dc} class={field !== 'gross' && dc.value ? 'text-warning-text' : undefined}>
-												<span data-slc-value>{typeof dc.value === 'number' ? kurus(dc.value) : '—'}</span>
+												<span data-slc-value>{typeof dc.value === 'number' ? money(dc.value) : '—'}</span>
 											</dt.DataCell>
 										{:else}<dt.DataCell {dr} {dc} />{/if}
 									{/snippet}
