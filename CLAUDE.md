@@ -1,6 +1,6 @@
 # GLC İK Bütçe
 
-İnsan kaynakları personel bütçesi uygulaması. SvelteKit (remote functions) + Svelte 5; kullanıcı, yetki, menü ve ayarlar PocketBase'de, bütün bütçe verisi PostgreSQL'de (Drizzle). Depo herkese açıktır. Kurulum ve kararlar: [docs/glc/kurulum.md](docs/glc/kurulum.md). Kullanım: [docs/glc/kullanim.md](docs/glc/kullanim.md). Altyapının kuralları: [docs/tr/README.md](docs/tr/README.md).
+İnsan kaynakları personel bütçesi uygulaması. SvelteKit (remote functions) + Svelte 5; kullanıcı, yetki, menü ve ayarlar PocketBase'de, bütün bütçe verisi PostgreSQL'de (Drizzle). Depo herkese açıktır. Kurulum ve kararlar: [docs/glc/kurulum.md](docs/glc/kurulum.md). Kullanım: [docs/glc/kullanim.md](docs/glc/kullanim.md). Yetkiler: [docs/glc/yetkiler.md](docs/glc/yetkiler.md). Altyapının kuralları: [docs/tr/README.md](docs/tr/README.md).
 
 ## Kod nerede
 

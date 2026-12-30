@@ -576,6 +576,7 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 	// İcmalin yazdığı ekranlardan birinde yetki yoksa icmal yüklenemez: açık sayfada sunucu, yenilenince ekran engeller
 	for (const [screen, action] of [
 		['butce.veri.personel', 'update'],
+		['butce.veri.disi', 'create'],
 		['butce.hesap.yinelenen', 'create'],
 		['butce.hesap.yemek_sigorta', 'create']
 	]) {
