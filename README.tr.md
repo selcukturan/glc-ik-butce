@@ -2,7 +2,7 @@
 
 # GLC İK Bütçe
 
-İnsan kaynakları departmanının personel bütçesini hazırlaması için açık kaynak web uygulaması. Bordroyu kendisi hesaplar, dışarıdan bir sisteme bağlanmaz. Alan adı: [ikbutce.tr](https://ikbutce.tr).
+İnsan kaynakları departmanının personel bütçesini hazırlaması için açık kaynak web uygulaması. Bordroyu kendisi hesaplar, dışarıdan bir sisteme bağlanmaz. Alan adı: [ikbutce.net](https://ikbutce.net).
 
 > [!NOTE]
 > 1.0 öncesi deneme sürümüdür. Sonuçları kullanmadan önce kendi bordronuzla ve mali müşavirinizle karşılaştırın.

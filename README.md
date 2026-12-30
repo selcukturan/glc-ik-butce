@@ -2,7 +2,7 @@
 
 # GLC İK Bütçe
 
-Open source web application for HR departments to prepare personnel budgets under Turkish payroll rules. It calculates payroll itself and does not connect to any external system. Domain: [ikbutce.tr](https://ikbutce.tr).
+Open source web application for HR departments to prepare personnel budgets under Turkish payroll rules. It calculates payroll itself and does not connect to any external system. Domain: [ikbutce.net](https://ikbutce.net).
 
 > [!NOTE]
 > Pre-1.0 trial version. Compare the results with your own payroll and your accountant before relying on them.

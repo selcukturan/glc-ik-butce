@@ -5,7 +5,7 @@
 	"description": "İnsan kaynakları bütçe hesaplama aracı (açık kaynak)",
 	"license": "MIT",
 	"author": "Selçuk Turan",
-	"homepage": "https://ikbutce.tr",
+	"homepage": "https://ikbutce.net",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/selcukturan/glc-ik-butce.git"
