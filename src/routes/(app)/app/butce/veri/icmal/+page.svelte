@@ -16,12 +16,11 @@
 	import { errorText, kurus, lira, money } from '#lib/glc/format.js';
 	import { g } from '#lib/glc/i18n/index.js';
 	import { getPayroll, logPayroll, removePayroll } from '#lib/glc/remotes/payroll.remote.js';
-	import { COMPARED } from '#lib/glc/sheets/payroll.js';
+	import { COMPARED, PAYROLL_WRITES } from '#lib/glc/sheets/payroll.js';
 	import { fold, monthLabel } from '#lib/glc/sheets/types.js';
 	import { screenSheets, writeWorkbook, type OutSheet } from '#lib/glc/sheets/workbook.js';
 
 	const RESOURCE = 'butce.veri.icmal';
-	const PERSONS = 'butce.veri.personel';
 	const toaster = createToaster({ name: 'payroll-toaster' });
 	const work = new Work(toaster);
 	const drawer = createHashDrawer();
@@ -110,8 +109,7 @@
 	await getMyAccess();
 	const access = $derived(getMyAccess().current?.access ?? {});
 	const editable = $derived(Boolean(data?.version) && Boolean(data?.editable));
-	// İcmal personel listesine de yazar
-	const uploads = $derived(can(access, RESOURCE, 'create') && can(access, PERSONS, 'create') && can(access, PERSONS, 'update'));
+	const uploads = $derived(can(access, RESOURCE, 'create') && PAYROLL_WRITES.every(([screen, action]) => can(access, screen, action)));
 </script>
 
 {#snippet tool(label: string, icon: 'download' | 'file' | 'delete', onclick: () => void, danger = false)}

@@ -12,6 +12,14 @@ export interface PayrollType {
 	kind: string;
 }
 
+/** İcmalin yazdığı ekranlar: kişileri ekler ve günceller, ödemeleri taşır. Yükleyenin bunlarda da yetkisi olmalı. */
+export const PAYROLL_WRITES = [
+	['butce.veri.personel', 'create'],
+	['butce.veri.personel', 'update'],
+	['butce.hesap.yinelenen', 'create'],
+	['butce.hesap.yemek_sigorta', 'create']
+] as const;
+
 const money = (key: string, header: string, o: Partial<Column> = {}): Column => ({ key, header, type: 'money', ...o });
 const INFO = 'Yalnızca bilgi ve karşılaştırma içindir, bütçeye taşınmaz.';
 

@@ -573,18 +573,24 @@ test('yeni versiyon yayındakinin girdileriyle açılır; icmal yüklenir, silin
 		'Temel ücret, ödenen': 60_000,
 		'Biriken gelir vergisi matrahı': 408_000
 	};
-	// Personeli güncelleme yetkisi yoksa icmal de kişileri değiştiremez: açık sayfada sunucu, yenilenince ekran engeller
-	await pickPayroll(page, payroll);
-	const allow = await denyPreparer('butce.veri.personel', 'update');
-	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
-	await expect(dialog(page).getByRole('alert')).toBeVisible();
-	expect(await rows('select 1 from persons where version_id = $1 and payroll is not null', [second.id])).toEqual([]);
-	await page.reload();
-	await expect(page.getByTestId('version-bar')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toHaveCount(0);
-	await allow();
-	await page.reload();
-	await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toBeVisible();
+	// İcmalin yazdığı ekranlardan birinde yetki yoksa icmal yüklenemez: açık sayfada sunucu, yenilenince ekran engeller
+	for (const [screen, action] of [
+		['butce.veri.personel', 'update'],
+		['butce.hesap.yinelenen', 'create'],
+		['butce.hesap.yemek_sigorta', 'create']
+	]) {
+		await pickPayroll(page, payroll);
+		const allow = await denyPreparer(screen, action);
+		await dialog(page).getByRole('button', { name: 'Kaydet' }).click();
+		await expect(dialog(page).getByRole('alert'), screen).toBeVisible();
+		expect(await rows('select 1 from persons where version_id = $1 and payroll is not null', [second.id])).toEqual([]);
+		await page.reload();
+		await expect(page.getByTestId('version-bar')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toHaveCount(0);
+		await allow();
+		await page.reload();
+		await expect(page.getByRole('button', { name: 'Yükle', exact: true })).toBeVisible();
+	}
 	await pickPayroll(page, payroll);
 	await expect(page.getByTestId('payroll-errors')).toHaveCount(0);
 	await dialog(page).getByRole('button', { name: 'Kaydet' }).click();

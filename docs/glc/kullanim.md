@@ -49,7 +49,7 @@ Sayılar Excel'de sayı hücresi olmalıdır. Metin olarak yazılmışsa `1.234,
 
 ### Bordro icmali
 
-Şirketin kendi XLSX dosyası da yüklenebilir. İcmal kişileri de eklediği ve güncellediği için Personel ekranında ekleme ve güncelleme yetkisi de gerekir. Tanınmayan sütunlar bir kez eşlenir ve hatırlanır. Uygulama o ayı yeniden hesaplayıp farkları kişi bazında gösterir. Net ücretlide "Temel ücretin brütü" boşsa net tutar brüte çevrilerek karşılaştırılır. Yinelenen ödemeler "kontrol bekliyor" olarak taşınır; onaylanmadan versiyon onaya gönderilemez.
+Şirketin kendi XLSX dosyası da yüklenebilir. İcmal kişileri de ekleyip güncellediği ve ödemeleri taşıdığı için Personel ekranında ekleme ve güncelleme, Yinelenen ödemeler ile Yemek ve sigortalar ekranlarında ekleme yetkisi de gerekir. Tanınmayan sütunlar bir kez eşlenir ve hatırlanır. Uygulama o ayı yeniden hesaplayıp farkları kişi bazında gösterir. Net ücretlide "Temel ücretin brütü" boşsa net tutar brüte çevrilerek karşılaştırılır. Yinelenen ödemeler "kontrol bekliyor" olarak taşınır; onaylanmadan versiyon onaya gönderilemez.
 
 ## Ödeme girişi
 
